@@ -4,7 +4,9 @@ Golden-master tests need the example DACQ trial + reference ``.mat`` that ship
 with the MATLAB ``Universal_Matlab`` repo. If they are not found (e.g. in CI
 without the data) those tests skip; the synthetic invariant tests always run.
 
-Point ``BARRYLAB_EXAMPLE_DATA`` at the ``Example_data`` directory to enable them.
+Point ``SPATIAL_EPHYS_EXAMPLE_DATA`` (or the old name ``BARRYLAB_EXAMPLE_DATA``) at the
+``Example_data`` directory to enable them. The decoding golden test additionally needs
+``SPATIAL_EPHYS_PMAT_DATA`` to point at ``pMat_data.mat``. Without the variables those tests skip.
 """
 
 import os
@@ -16,14 +18,12 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-_CANDIDATES = [
-    os.environ.get("BARRYLAB_EXAMPLE_DATA", ""),
-    "/Users/caswell/Documents/Git/Universal_Matlab/Read_Bin_Data/Example_data",
-]
+_ENV_NAMES = ("SPATIAL_EPHYS_EXAMPLE_DATA", "BARRYLAB_EXAMPLE_DATA")
 
 
 def _example_dir():
-    for cand in _CANDIDATES:
+    for name in _ENV_NAMES:
+        cand = os.environ.get(name, "")
         if cand and os.path.isdir(cand):
             return cand
     return None
@@ -50,8 +50,8 @@ def golden_mat():
 
 @pytest.fixture(scope="session")
 def pmat_data():
-    path = "/Users/caswell/Documents/Git/Universal_Matlab/Decoding/pMat_data.mat"
-    if not os.path.exists(path):
+    path = os.environ.get("SPATIAL_EPHYS_PMAT_DATA", "")
+    if not path or not os.path.exists(path):
         pytest.skip("pMat_data.mat not available")
     sio = pytest.importorskip("scipy.io")
     return sio.loadmat(path)["t2POS_popVect_pMat"]

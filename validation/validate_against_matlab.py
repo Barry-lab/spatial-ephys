@@ -37,14 +37,11 @@ from spatial_ephys.analysis.maps import occupancy_map, rate_map, spike_map  # no
 from spatial_ephys.analysis.spatial import spatial_information  # noqa: E402
 from spatial_ephys.io.axona import _read_pos, load_dacq  # noqa: E402
 
-# Point BARRYLAB_EXAMPLE_DATA at the Universal_Matlab Read_Bin_Data/Example_data
-# directory (same env var tests/conftest.py uses). The fallback is only a
-# convenience default for the original dev machine -- set the env var on any
-# other machine.
-EX = os.environ.get(
-    "BARRYLAB_EXAMPLE_DATA",
-    "/Users/caswell/Documents/Git/Universal_Matlab/Read_Bin_Data/Example_data",
-)
+# Point SPATIAL_EPHYS_EXAMPLE_DATA (or the old name BARRYLAB_EXAMPLE_DATA) at the
+# Universal_Matlab Read_Bin_Data/Example_data directory (same variables as tests/conftest.py).
+EX = os.environ.get("SPATIAL_EPHYS_EXAMPLE_DATA") or os.environ.get("BARRYLAB_EXAMPLE_DATA")
+if not EX:
+    sys.exit("set SPATIAL_EPHYS_EXAMPLE_DATA to the Example_data directory")
 TRIAL = os.path.join(EX, "r1838_10-12-14", "83812141")
 GOLDEN = os.path.join(EX, "gridCell1838_t2c3_14-12-10.mat")
 
