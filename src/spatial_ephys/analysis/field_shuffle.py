@@ -23,8 +23,8 @@ Requires the ``scikit-image`` extra (``pip install "spatial-ephys[fieldshuffle]"
 import numpy as np
 from skimage.segmentation import watershed
 
+from ._gridscore import gs
 from .grid import fast_gridness, spatial_autocorrelogram
-from .grid_ellipse import brandon_regularise
 from .maps import occupancy_map, smooth_ratemap, spike_map
 
 
@@ -351,14 +351,11 @@ def shuffle_fields(rate_map_shape, field_bin_loc, static_bin, rng=None):
 
 
 def _brandon_gridness(sac):
-    """Best-of-two-methods Brandon-corrected gridness. Port of the
-    ``sf_getBrandonG`` subfunction embedded in ``fs_masterAnalysis.m``."""
-    rsac1, rsac2 = brandon_regularise(sac)
-    std1, exp1, _ = fast_gridness(rsac1)
-    std2, exp2, _ = fast_gridness(rsac2)
-    # np.fmax (not max()/np.maximum) to match MATLAB max()'s NaN-ignoring
-    # behaviour: if only one method found enough peaks, use that one.
-    return float(np.fmax(std1, std2)), float(np.fmax(exp1, exp2))
+    """Best-of-two-methods Brandon-corrected gridness ``(standard, expanding)``; MATLAB's
+    ``sf_getBrandonG``. Computed by ``gridscore.fs_gridness.brandon_gridness`` (matches the stored
+    MATLAB values; the earlier port in this module did not)."""
+    std, exp = gs("fs_gridness").brandon_gridness(sac)
+    return float(std), float(exp)
 
 
 def field_shuffle_significance(

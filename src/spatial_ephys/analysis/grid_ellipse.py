@@ -14,10 +14,8 @@ as a subfunction; ported faithfully for portability, as the original was.
 """
 
 import numpy as np
-from scipy.ndimage import map_coordinates, rotate
 
 from ._gridscore import gs
-from .grid import _raw_regional_max_peaks
 
 
 def _fit_ellipse(x, y):
@@ -140,6 +138,15 @@ def regularise_elliptic_sac(sac, ab_scale, orient_deg):
     (now-)minor axis to match the major axis, then rotates back — regularising
     the grid so gridness can be recomputed on a corrected map. Also serves as
     ``regularise_eliptic_grid.m``, a byte-identical duplicate in the original.
+    Computed by ``gridscore.fs_gridness.regularise_eliptic_grid``, the MATLAB-faithful port
+    (MATLAB ``imrotate`` / ``interp2``, MATLAB's crop back to the original size).
+
+    .. versionchanged:: 0.2.0
+       Delegates to gridscore. The values follow MATLAB's conventions (validated against
+       MATLAB), so they differ slightly from the earlier ``scipy.ndimage`` version, and the
+       result can be **one row/column smaller** than ``sac`` (MATLAB's crop rounds the size
+       difference ``round((size(reg)-size(sac))/2)`` at both ends; this happens for about half
+       of the inputs). A circular input (``a == b``) is returned unchanged.
 
     .. note::
        ``orient_deg`` is in **degrees**, unlike :func:`fit_grid_ellipse`'s
@@ -159,79 +166,39 @@ def regularise_elliptic_sac(sac, ab_scale, orient_deg):
 
     Returns
     -------
-    ndarray, same shape as ``sac``.
+    ndarray, the corrected SAC (shape ``sac.shape``, or one row/column smaller, see above).
     """
-    sac = np.asarray(sac, dtype=float)
-    a, b = sorted(ab_scale, reverse=True)
-    if a == b:
-        return sac.copy()
-
-    # Matches the rotation-angle convention already validated in grid.py's
-    # gridness rotations (angle passed through to scipy.ndimage.rotate
-    # unchanged); MATLAB instruction here is imrotate(sac, -orient, ...).
-    reg = rotate(sac, -orient_deg, reshape=True, order=1, mode="constant", cval=0.0)
-
-    n_rows, n_cols = reg.shape
-    shrink = (n_rows / 2.0) - (n_rows / 2.0) * (b / a)
-    y_start, y_end = shrink, n_rows - 1 - shrink  # 0-based (MATLAB: 1+tmp, sacSize(1)-tmp)
-    x_coords = np.linspace(0, n_cols - 1, n_cols)
-    y_coords = np.linspace(y_start, y_end, n_rows)
-    yy, xx = np.meshgrid(y_coords, x_coords, indexing="ij")
-    reg = map_coordinates(reg, [yy, xx], order=1, mode="constant", cval=np.nan)
-
-    reg = rotate(reg, orient_deg, reshape=True, order=1, mode="constant", cval=np.nan)
-
-    # Centre-crop back to the original size. MATLAB's own equivalent
-    # (`sizeDif=round(...)`) can be off by one pixel for an odd size
-    # difference (MATLAB's round-half-away-from-zero vs numpy's
-    # round-half-to-even -- see FINDINGS.md); crop directly to the exact
-    # target shape instead, matching the code's own stated intent ("keep
-    # only the central portion... so that it matches the original size").
-    start_row = (reg.shape[0] - sac.shape[0]) // 2
-    start_col = (reg.shape[1] - sac.shape[1]) // 2
-    reg = reg[start_row : start_row + sac.shape[0], start_col : start_col + sac.shape[1]]
-    return reg
+    out = gs("fs_gridness").regularise_eliptic_grid(
+        np.asarray(sac, dtype=float), tuple(ab_scale), float(orient_deg)
+    )
+    return np.array(out, dtype=float)
 
 
 def brandon_regularise(sac):
     """Regularise an elliptical SAC via the Brandon (2011) method.
 
-    Port of ``brandonRegEcc.m``. An alternative to :func:`fit_grid_ellipse` +
-    :func:`regularise_elliptic_sac`'s least-squares approach: estimates the
-    ellipse's major/minor axes from just the closest and furthest of the six
-    central peaks, in two different ways, then regularises the SAC with each
-    estimate independently.
+    Port of ``brandonRegEcc.m``, computed by ``gridscore.fs_gridness.brandon_reg_ecc``.
+    An alternative to :func:`fit_grid_ellipse` + :func:`regularise_elliptic_sac`'s
+    least-squares approach: estimates the ellipse's major/minor axes from just the closest
+    and furthest of the six central peaks, in two different ways, then regularises the SAC
+    with each estimate independently. To *score* a SAC with this correction use
+    ``gridness(sac, method="brandon")`` (or ``"brandon_expanding"``).
+
+    .. versionchanged:: 0.2.0
+       Delegates to gridscore. The earlier Python port did not reproduce MATLAB (its Brandon
+       gridness matched 44 of 201 stored MATLAB values; gridscore's matches 201 of 201), so the
+       corrected SACs, and the Brandon gridness computed from them, changed. As for
+       :func:`regularise_elliptic_sac`, the returned maps follow MATLAB's cropping and can be one
+       row/column smaller than ``sac``.
 
     .. note::
        The MATLAB docstring calls this method "a bit clunky" and says it
        "doesn't actually work that well -- certainly not as well as" the
        least-squares fit, kept mainly because the least-squares fit can fail
-       (multiple minima) in some cases.
-
-       Peak detection here follows ``fs_fastGridness.m``/``xSacProps.m``'s
-       convention (``imregionalmax`` with no positive-value restriction), NOT
-       :func:`fit_grid_ellipse`/:func:`gridness`'s ``multiGridness.m``
-       convention -- confirmed by reading ``brandonRegEcc.m`` directly, not
-       assumed from the similar name. See ``FINDINGS.md``.
-
-       The MATLAB source's own comment flags that its first axis-length
-       formula "requires a sqrt of a negative value... I've just ignored the
-       negative sign" -- i.e. it can legitimately go complex, and MATLAB's
-       ``abs()`` of a complex number returns its magnitude. Faithfully
-       reproduced with ``numpy.lib.scimath.sqrt`` (which, like MATLAB's
-       ``sqrt``, promotes a negative real argument to a complex result
-       rather than ``nan``). Method 1's axis lengths are wrapped in
-       ``abs()`` before use, matching the MATLAB call
-       (``abs([m1MajR, m1MinR])``) -- but **method 2's are not** (the MATLAB
-       call is the bare ``[m2MajR, m2MinR]``), which is asymmetric with
-       method 1's treatment of the identical failure mode and looks like an
-       oversight in the original rather than a deliberate choice. Faithfully
-       preserved: for method 2, if the axis length comes out complex, its
-       real part is used, since :func:`regularise_elliptic_sac` sorts/compares
-       its ``ab_scale`` argument (undefined for complex numbers in Python,
-       unlike MATLAB's real-part-based complex comparison) -- this only
-       changes what happens in an already-degenerate corner the original
-       author's own comment says is not well understood.
+       (multiple minima) in some cases. Peak detection follows ``fs_fastGridness.m`` (raw
+       ``imregionalmax``, no positive-value restriction), and a complex axis length (a negative
+       argument of the MATLAB square root) is replaced by its magnitude, as the MATLAB code
+       does for method 1.
 
     Parameters
     ----------
@@ -243,65 +210,16 @@ def brandon_regularise(sac):
     (rsac1, rsac2)
         Two independently-regularised SACs (method 1: minor axis from the
         closest peak; method 2: major axis from the furthest peak). Returns
-        the original ``sac`` unchanged (twice) if fewer than 4 peaks are
-        found, or per-method if that method's major/minor axis ratio exceeds
-        2x (Brandon 2011's own no-correction criterion).
+        the SAC unchanged (twice) if fewer than 4 peaks are found, or per-method if that
+        method's major/minor axis ratio exceeds 2x (Brandon 2011's own
+        no-correction criterion).
     """
     sac = np.real(np.asarray(sac, dtype=float))
-    filled = np.where(np.isnan(sac), -1.0, sac)
-
-    peak_m, peak_n = _raw_regional_max_peaks(filled)  # 0-based
-    n_rows, n_cols = filled.shape
-    central_row = int(np.ceil(n_rows / 2.0))  # 1-based
-    central_col = int(np.ceil(n_cols / 2.0))
-    dx = (peak_n + 1.0) - central_col
-    dy = (peak_m + 1.0) - central_row
-    # "Not euclidian" (MATLAB's own comment) -- squared, unrooted distance,
-    # used only to rank/sort peaks so the monotonic transform doesn't matter.
-    dist_sq = dx**2 + dy**2
-    order = np.argsort(dist_sq, kind="stable")
-    # closestPeaks(2:min(7,length)) -- drop index 0, the central peak itself.
-    closest = order[1 : min(7, order.size)]
-
-    if closest.size < 4:
-        return sac.copy(), sac.copy()
-
-    # x,y pairs (1-based), y counting down from top, origin top-left.
-    px = peak_n[closest] + 1.0
-    py = peak_m[closest] + 1.0
-    ang = np.arctan2(-py, px)
-    r = np.hypot(px, py)
-    close_ang, close_r = ang[0], r[0]
-    dist_ang, dist_r = ang[-1], r[-1]
-
-    theta = np.mod(close_ang - dist_ang, 2 * np.pi)
-    cos_sq_th = np.cos(theta) ** 2
-    sin_sq_th = np.sin(theta) ** 2
-    csqrt = np.lib.scimath.sqrt
-
-    # Method 1: minor axis set to the closest peak; estimate major axis.
-    m1_min_r = close_r
-    m1_maj_th = np.mod(close_ang + np.pi / 2, 2 * np.pi)
-    m1_maj_r = csqrt(cos_sq_th / ((sin_sq_th / close_r**2) - (dist_r**-2)))
-
-    # Method 2: major axis set to the furthest peak; estimate minor axis.
-    m2_maj_r = dist_r
-    m2_maj_th = np.mod(dist_ang, 2 * np.pi)
-    m2_min_r = csqrt(sin_sq_th / ((close_r**-2) - (cos_sq_th / dist_r**2)))
-
-    if abs(m1_maj_r) > 2 * abs(m1_min_r):
-        rsac1 = sac.copy()
-    else:
-        rsac1 = regularise_elliptic_sac(
-            sac, (abs(m1_maj_r), abs(m1_min_r)), float(np.degrees(m1_maj_th))
-        )
-
-    m2_min_r_real = m2_min_r.real if np.iscomplexobj(m2_min_r) else m2_min_r
-    if m2_maj_r > 2 * m2_min_r_real:
-        rsac2 = sac.copy()
-    else:
-        rsac2 = regularise_elliptic_sac(
-            sac, (float(m2_maj_r), float(m2_min_r_real)), float(np.degrees(m2_maj_th))
-        )
-
-    return rsac1, rsac2
+    filled = np.where(np.isnan(sac), -1.0, sac)  # gridscore's preprocessing (MATLAB: NaN -> -1)
+    out = []
+    for r in gs("fs_gridness").brandon_reg_ecc(sac):
+        r = np.array(r, dtype=float)
+        # "no correction" paths hand back the preprocessed SAC; give back the caller's own
+        # (NaN-preserving) SAC there, as before.
+        out.append(sac.copy() if np.array_equal(r, filled) else r)
+    return out[0], out[1]

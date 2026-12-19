@@ -89,7 +89,8 @@ def test_regularise_elliptic_sac_runs_on_example_grid_cell(example_trial):
         sac, ellipse["ab_scale"], np.degrees(ellipse["orientation"])
     )
 
-    assert corrected.shape == sac.shape
+    # MATLAB-faithful crop: same size or one row/column smaller
+    assert all(0 <= a - b <= 1 for a, b in zip(sac.shape, corrected.shape))
     assert np.mean(np.isnan(corrected)) < 0.2  # mostly real values, not collapsed to NaN
     # gridness on the corrected map should still be a sane, finite number
     g = bl.gridness(corrected, method="multigridness")
@@ -125,8 +126,8 @@ def test_brandon_regularise_shape_and_no_crash_on_real_grid_cell(example_trial):
     rm = bl.rate_map(rec, 2, 3)
     sac = bl.spatial_autocorrelogram(rm)
     r1, r2 = brandon_regularise(sac)
-    assert r1.shape == sac.shape
-    assert r2.shape == sac.shape
+    for r in (r1, r2):
+        assert all(0 <= a - b <= 1 for a, b in zip(sac.shape, r.shape))
     assert np.mean(np.isnan(r1)) < 0.2
     assert np.mean(np.isnan(r2)) < 0.2
 
@@ -160,3 +161,37 @@ def test_brandon_regularise_elongated_hex_grid_improves_gridness_for_a_method():
     g1, _, _ = fast_gridness(r1)
     g2, _, _ = fast_gridness(r2)
     assert max(g1, g2) > g_before
+
+
+# --------------------------------------------------------------------------
+# The Brandon correction and the fs_fastGridness scores are gridscore's
+# --------------------------------------------------------------------------
+def test_fast_gridness_and_brandon_are_gridscores():
+    import gridscore
+    from gridscore import fs_gridness as fg
+
+    from spatial_ephys.analysis.field_shuffle import _brandon_gridness
+
+    sac = spatial_autocorrelogram(_hex_grid_map(stretch_x=1.6))
+    std, exp, scale = fast_gridness(sac)
+    assert (std, exp, scale) == fg.fast_gridness(sac)
+    assert std == gridscore.gridness(sac, method="standard")
+    assert exp == gridscore.gridness(sac, method="expanding")
+    assert _brandon_gridness(sac) == fg.brandon_gridness(sac)
+    assert _brandon_gridness(sac)[0] == gridscore.gridness(sac, method="brandon")
+    r1, r2 = brandon_regularise(sac)
+    g1, g2 = fg.brandon_reg_ecc(sac)
+    # unchanged-SAC paths keep the caller's NaN bins; gridscore scores them as -1
+    assert np.array_equal(np.nan_to_num(r1, nan=-1.0), g1)
+    assert np.array_equal(np.nan_to_num(r2, nan=-1.0), g2)
+
+
+def test_regularise_elliptic_sac_matches_gridscore_and_does_not_modify_input():
+    from gridscore import fs_gridness as fg
+
+    sac = spatial_autocorrelogram(_hex_grid_map(stretch_x=1.6))
+    before = sac.copy()
+    out = regularise_elliptic_sac(sac, ab_scale=(1.0, 0.7), orient_deg=20.0)
+    want = fg.regularise_eliptic_grid(sac, (1.0, 0.7), 20.0)
+    assert np.array_equal(out, want, equal_nan=True)
+    assert np.array_equal(sac, before, equal_nan=True)

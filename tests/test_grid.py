@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 from spatial_ephys.analysis.grid import (
-    _regional_minima_1d,
     fast_gridness,
     grid_properties,
     gridness,
@@ -93,30 +92,6 @@ def test_gridness_discriminates_example_grid_cells(example_trial):
 # of gridness()/grid_properties(); see its docstring/FINDINGS.md for the
 # confirmed algorithmic divergences this is validating around, not against.
 # --------------------------------------------------------------------------
-def test_regional_minima_1d():
-    assert _regional_minima_1d([5, 4, 3, 2, 3, 4, 5]).tolist() == [
-        False,
-        False,
-        False,
-        True,
-        False,
-        False,
-        False,
-    ]
-    assert _regional_minima_1d([5, 4, 2, 2, 2, 4, 5]).tolist() == [
-        False,
-        False,
-        True,
-        True,
-        True,
-        False,
-        False,
-    ]
-    assert _regional_minima_1d([5, 4, 3, 2, 1]).tolist() == [False, False, False, False, True]
-    assert _regional_minima_1d([3, 3, 3, 3]).tolist() == [True, True, True, True]
-    assert _regional_minima_1d([5, 1, 5, 0, 5]).tolist() == [False, True, False, True, False]
-
-
 def test_fast_gridness_of_synthetic_hex_grid_is_high():
     sac = spatial_autocorrelogram(_hex_grid_map())
     standard, expanding, scale = fast_gridness(sac)
