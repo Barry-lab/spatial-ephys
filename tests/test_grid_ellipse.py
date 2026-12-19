@@ -92,7 +92,7 @@ def test_regularise_elliptic_sac_runs_on_example_grid_cell(example_trial):
     assert corrected.shape == sac.shape
     assert np.mean(np.isnan(corrected)) < 0.2  # mostly real values, not collapsed to NaN
     # gridness on the corrected map should still be a sane, finite number
-    g, _ = bl.gridness(corrected)
+    g = bl.gridness(corrected, method="multigridness")
     assert np.isfinite(g)
 
 

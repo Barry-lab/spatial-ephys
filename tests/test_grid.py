@@ -1,6 +1,7 @@
 """Tests for the spatial autocorrelogram and gridness."""
 
 import numpy as np
+import pytest
 
 from spatial_ephys.analysis.grid import (
     _regional_minima_1d,
@@ -52,7 +53,8 @@ def test_sac_handles_nan_bins():
 
 def test_gridness_of_synthetic_hex_grid_is_high():
     sac = spatial_autocorrelogram(_hex_grid_map())
-    standard, expanding = gridness(sac)
+    standard = gridness(sac, method="multigridness")
+    expanding = gridness(sac, method="multigridness_expanding")
     assert standard > 0.5, "a clean hexagonal grid should score high gridness"
     assert expanding > 0.5
 
@@ -71,7 +73,7 @@ def test_gridness_of_blob_is_not_high():
     # a single field has no hexagonal structure
     yy, xx = np.mgrid[0:41, 0:41]
     blob = np.exp(-((xx - 20) ** 2 + (yy - 20) ** 2) / (2 * 5.0**2))
-    standard, _ = gridness(spatial_autocorrelogram(blob))
+    standard = gridness(spatial_autocorrelogram(blob), method="multigridness")
     assert not (standard > 0.5)  # nan or low, but never grid-like
 
 
@@ -140,7 +142,8 @@ def test_fast_gridness_agrees_in_ballpark_with_gridness_on_real_grid_cell(exampl
     rm = bl.rate_map(rec, electrode=2, cluster=3)
     sac = bl.spatial_autocorrelogram(rm)
 
-    std_g, exp_g = bl.gridness(sac)
+    std_g = bl.gridness(sac, method="multigridness")
+    exp_g = bl.gridness(sac, method="multigridness_expanding")
     props = bl.grid_properties(sac)
     fast_std, fast_exp, fast_scale = fast_gridness(sac)
 
@@ -218,10 +221,67 @@ def test_square_grid_props_n_closest_generalisation_does_not_change_gridness_gri
     support square_grid_props; confirm gridness/grid_properties (which always
     call it with the old default of 7) are completely unaffected."""
     sac = spatial_autocorrelogram(_hex_grid_map())
-    std1, exp1 = gridness(sac)
+    std1, exp1 = (gridness(sac, method=m) for m in ("multigridness", "multigridness_expanding"))
     props1 = grid_properties(sac)
-    std2, exp2 = gridness(sac)
+    std2, exp2 = (gridness(sac, method=m) for m in ("multigridness", "multigridness_expanding"))
     props2 = grid_properties(sac)
     assert std1 == std2 and exp1 == exp2
     assert props1["scale"] == props2["scale"]
     np.testing.assert_array_equal(props1["orientation"], props2["orientation"])
+
+
+# --------------------------------------------------------------------------
+# gridness(sac, method=...) and the deprecated no-method form
+# --------------------------------------------------------------------------
+def test_gridness_without_method_warns_and_returns_the_legacy_tuple():
+    import warnings
+
+    sac = spatial_autocorrelogram(_hex_grid_map())
+    with pytest.warns(DeprecationWarning, match="method"):
+        out = gridness(sac)
+    assert isinstance(out, tuple) and len(out) == 2
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert out[0] == gridness(sac, method="multigridness")
+        assert out[1] == gridness(sac, method="multigridness_expanding")
+
+
+def test_gridness_with_method_matches_gridscore():
+    import gridscore
+
+    sac = spatial_autocorrelogram(_hex_grid_map())
+    for method in gridscore.METHODS:
+        if method == "max_over_radii":
+            continue
+        got = gridness(sac, method=method)
+        assert isinstance(got, float)
+        assert got == gridscore.gridness(sac, method=method)
+    assert gridness(sac, method="standard") > 0.5
+
+
+def test_gridness_without_method_rejects_extra_keywords():
+    with pytest.raises(TypeError):
+        gridness(np.zeros((9, 9)), input="sac")
+
+
+def test_autocorrelogram_is_an_alias_of_spatial_autocorrelogram():
+    import spatial_ephys as se
+    import spatial_ephys.analysis as an
+    from spatial_ephys.analysis.grid import autocorrelogram
+
+    assert autocorrelogram is spatial_autocorrelogram
+    assert se.autocorrelogram is se.spatial_autocorrelogram
+    assert an.autocorrelogram is an.spatial_autocorrelogram
+    assert "autocorrelogram" in se.__all__ and "autocorrelogram" in an.__all__
+
+
+def test_autocorrelogram_matches_gridscore_xpearson():
+    from gridscore.sac import xpearson
+
+    rng = np.random.RandomState(3)
+    m = rng.rand(14, 17)
+    m[2:4, 5] = np.nan
+    assert np.array_equal(spatial_autocorrelogram(m), xpearson(m, method="direct"), equal_nan=True)
+    sac = spatial_autocorrelogram(m, min_overlap=30)
+    _, n = xpearson(m, m, return_nbins=True)
+    assert np.array_equal(np.isnan(sac[n < 30]), np.ones((n < 30).sum(), bool))

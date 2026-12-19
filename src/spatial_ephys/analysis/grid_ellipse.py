@@ -16,7 +16,8 @@ as a subfunction; ported faithfully for portability, as the original was.
 import numpy as np
 from scipy.ndimage import map_coordinates, rotate
 
-from .grid import _raw_regional_max_peaks, _sac_peaks
+from ._gridscore import gs
+from .grid import _raw_regional_max_peaks
 
 
 def _fit_ellipse(x, y):
@@ -93,7 +94,7 @@ def fit_grid_ellipse(sac):
             (image/ij convention).
         ``ab_scale`` — ``(a, b)`` major/minor semi-axis lengths, in bins.
     """
-    peaks = _sac_peaks(sac)
+    peaks = gs("multigridness").sac_peaks(sac)
     nan_result = {
         "xy_scale": (np.nan, np.nan),
         "eccentricity": np.nan,

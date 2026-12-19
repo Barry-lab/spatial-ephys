@@ -36,6 +36,14 @@ editable way, e.g. `pip install -e ".[fieldshuffle]"` — add:
 `[nwb]`, and `[dev]` (pytest/ruff/mypy, for contributors — see
 [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
+## Grid scores come from gridscore
+
+The spatial autocorrelogram, every gridness score and the field shuffle are computed by the
+[`gridscore`](https://github.com/Barry-lab/fieldshuffle-py) package, which is installed as a
+dependency and imported when a grid function is called. `spatial_ephys.gridness(sac, method=...)`
+(`"standard"`, `"expanding"`, `"brandon"`, `"multigridness"`, `"square"`, ...) returns the same
+numbers as `gridscore.gridness`; the old names and signatures are kept as wrappers.
+
 ## Quickstart
 
 ```python

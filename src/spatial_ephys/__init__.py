@@ -31,6 +31,7 @@ from .analysis.direction import (
     resultant_vector,
 )
 from .analysis.grid import (
+    autocorrelogram,
     cross_correlogram,
     fast_gridness,
     grid_properties,
@@ -71,6 +72,7 @@ __all__ = [
     "adaptive_binning",
     "true_ppm_bounding_box",
     "spatial_autocorrelogram",
+    "autocorrelogram",
     "gridness",
     "grid_properties",
     "grid_score",
