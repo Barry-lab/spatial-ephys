@@ -17,14 +17,14 @@ lab member has reviewed this port properly.
 
 ## Install
 
-Clone and install in editable mode (it's not on PyPI):
+Not on PyPI; install from GitHub:
 
 ```bash
-pip install "spatial-ephys @ git+https://github.com/Barry-lab/PythonSpkAnalysis"
+pip install "spatial-ephys @ git+https://github.com/Barry-lab/spatial-ephys"
 
 # or, for development, clone and install in editable mode:
-git clone https://github.com/Barry-lab/PythonSpkAnalysis.git
-cd PythonSpkAnalysis
+git clone https://github.com/Barry-lab/spatial-ephys.git
+cd spatial-ephys
 pip install -e ".[plot]"          # or: uv pip install -e ".[plot]"
 ```
 
@@ -38,7 +38,7 @@ editable way, e.g. `pip install -e ".[neuropixels]"` — add:
 ## Grid scores come from gridscore
 
 The spatial autocorrelogram, every gridness score and the field shuffle are computed by the
-[`gridscore`](https://github.com/Barry-lab/fieldshuffle-py) package, which is installed as a
+[`gridscore`](https://github.com/Barry-lab/gridscore) package, which is installed as a
 dependency and imported when a grid function is called. `spatial_ephys.gridness(sac, method=...)`
 (`"standard"`, `"expanding"`, `"brandon"`, `"multigridness"`, `"square"`, ...) returns the same
 numbers as `gridscore.gridness`; the old names and signatures are kept as wrappers.

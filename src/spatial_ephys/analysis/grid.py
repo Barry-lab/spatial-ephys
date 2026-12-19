@@ -24,7 +24,7 @@ Ports the lab's grid-cell canon from ``Universal_Matlab/Analysis_Grid`` (and
   (``sacProps90deg.m``).
 
 The autocorrelogram and the gridness numbers come from the ``gridscore`` package
-(https://github.com/Barry-lab/fieldshuffle-py), which this module imports lazily when a function is
+(https://github.com/Barry-lab/gridscore), which this module imports lazily when a function is
 called; this module keeps the library's function names and signatures.
 """
 
@@ -123,7 +123,7 @@ def gridness(sac, method=None, **kwargs):
     - ``"max_over_radii"``: max over outer radii of the annulus gridness.
 
     Extra keyword arguments (``input="ratemap"``, ``backend``, ``legacy_peaks``, ``step``) go to
-    ``gridscore.gridness``; see https://github.com/Barry-lab/fieldshuffle-py for the definitions.
+    ``gridscore.gridness``; see https://github.com/Barry-lab/gridscore for the definitions.
     ``sac`` may also be a stack of SACs (3-D), which returns an array.
 
     .. deprecated:: 0.2.0

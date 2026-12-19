@@ -19,5 +19,5 @@ def gs(submodule=None):
         raise ImportError(
             "this function needs the 'gridscore' package (grid scores and the field shuffle "
             "live there): pip install "
-            "'gridscore @ git+https://github.com/Barry-lab/fieldshuffle-py' (Python >= 3.9)"
+            "'gridscore @ git+https://github.com/Barry-lab/gridscore' (Python >= 3.9)"
         ) from exc

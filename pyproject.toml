@@ -22,7 +22,7 @@ dependencies = [
     "scipy>=1.7",
     # Grid scores (autocorrelogram, gridness, field shuffle) are computed by gridscore, which is
     # imported lazily inside the grid functions. Pin to a commit until it is on a release.
-    "gridscore @ git+https://github.com/Barry-lab/fieldshuffle-py@c8c25992ce225d4c7069015fcce0004e8d0cd18c ; python_version >= '3.9'",
+    "gridscore @ git+https://github.com/Barry-lab/gridscore@c8c25992ce225d4c7069015fcce0004e8d0cd18c ; python_version >= '3.9'",
 ]
 
 [project.optional-dependencies]
@@ -44,8 +44,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Barry-lab/PythonSpkAnalysis"
-Source = "https://github.com/Barry-lab/PythonSpkAnalysis"
+Homepage = "https://github.com/Barry-lab/spatial-ephys"
+Source = "https://github.com/Barry-lab/spatial-ephys"
 
 [tool.hatch.metadata]
 allow-direct-references = true

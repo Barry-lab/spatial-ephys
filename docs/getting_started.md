@@ -10,8 +10,8 @@ used the MATLAB `Universal_Matlab` toolbox, this covers the same ground as
 Grab the code and install it in editable mode with the plotting extra:
 
 ```bash
-git clone git@github.com:Barry-lab/PythonSpkAnalysis.git
-cd PythonSpkAnalysis
+git clone git@github.com:Barry-lab/spatial-ephys.git
+cd spatial-ephys
 uv pip install -e ".[dev,plot]"   # or: pip install -e ".[dev,plot]"
 ```
 

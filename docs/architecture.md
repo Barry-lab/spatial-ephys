@@ -1,6 +1,6 @@
 # Architecture
 
-`spatial_ephys` (imported as `import spatial_ephys`; the repo is `Barry-lab/PythonSpkAnalysis`)
+`spatial_ephys` (imported as `import spatial_ephys`; the repo is `Barry-lab/spatial-ephys`, formerly `PythonSpkAnalysis`)
 is a modern, validated successor to the lab's MATLAB `Universal_Matlab` toolbox. It
 reads historic Axona/DACQ tetrode data today and is built to grow into Neuropixels
 without rewriting a single line of analysis code. This document explains the design

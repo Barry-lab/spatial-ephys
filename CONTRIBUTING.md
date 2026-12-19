@@ -2,7 +2,7 @@
 
 Thanks for helping build the lab's Python analysis toolbox. This guide covers how to
 set up a development environment, run the tests and the MATLAB validation harness, and
-the conventions we hold PRs to. The repo is `Barry-lab/PythonSpkAnalysis`; the import
+the conventions we hold PRs to. The repo is `Barry-lab/spatial-ephys` (formerly `PythonSpkAnalysis`; the old URL redirects); the import
 name is `spatial_ephys` (the old name `barrylab` is kept as a thin compatibility alias in
 `src/barrylab/`; do not add code there).
 

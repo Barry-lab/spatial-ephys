@@ -1,7 +1,7 @@
 """Watershed field segmentation and the field-shuffle grid-cell test.
 
 Ports the whole of ``FieldShuffle/``; the segmentation, the field shuffle and the four gridness
-scores are computed by the ``gridscore`` package (https://github.com/Barry-lab/fieldshuffle-py),
+scores are computed by the ``gridscore`` package (https://github.com/Barry-lab/gridscore),
 the MATLAB-faithful port of the field shuffle. This module keeps the library's function names,
 signatures and row-major index conventions and does the Recording-level binning.
 

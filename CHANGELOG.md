@@ -6,7 +6,8 @@ All notable changes to this project are documented here. The format is based on
 ## [0.2.0] - unreleased
 
 ### Changed
-- The package is renamed from `barrylab` to `spatial_ephys` (distribution name
+- The repository is renamed from `PythonSpkAnalysis` to `spatial-ephys` (GitHub redirects the old
+  URL), and the package from `barrylab` to `spatial_ephys` (distribution name
   `spatial-ephys`). `import barrylab` and every `barrylab.<submodule>` path keep
   working as an alias of the same module objects, with a `DeprecationWarning`; the
   alias will be removed in a future release.
@@ -40,7 +41,7 @@ All notable changes to this project are documented here. The format is based on
   from `SPATIAL_EPHYS_EXAMPLE_DATA` (or `BARRYLAB_EXAMPLE_DATA`) only; no hard-coded fallback path.
 
 ### Added
-- Dependency on [`gridscore`](https://github.com/Barry-lab/fieldshuffle-py), which computes the
+- Dependency on [`gridscore`](https://github.com/Barry-lab/gridscore), which computes the
   autocorrelogram, every gridness score and the field shuffle; imported lazily inside the grid
   functions, with an ImportError naming it if missing.
 - `gridness(sac, method=...)` with every gridscore method (`"standard"`, `"expanding"`,
