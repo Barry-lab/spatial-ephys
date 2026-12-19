@@ -30,8 +30,7 @@ pip install -e ".[plot]"          # or: uv pip install -e ".[plot]"
 
 Requires Python ≥ 3.9. The base install + `[plot]` (matplotlib, for the
 figures below) covers everything DACQ. Optional extras — installed the same
-editable way, e.g. `pip install -e ".[fieldshuffle]"` — add:
-`[fieldshuffle]` (scikit-image, for the watershed field-shuffle test),
+editable way, e.g. `pip install -e ".[neuropixels]"` — add:
 `[neuropixels]` (SpikeInterface, for the experimental Neuropixels loader),
 `[nwb]`, and `[dev]` (pytest/ruff/mypy, for contributors — see
 [`CONTRIBUTING.md`](CONTRIBUTING.md)).
@@ -208,9 +207,9 @@ print(spectrum["max_freq"], "Hz theta peak, s2n =", spectrum["s2n"])
 
 Is a cell's gridness higher than chance? Segment its rate map into firing
 fields (watershed), then compare its real gridness against temporal-shuffle
-and field-shuffle null distributions. Needs the `[fieldshuffle]` extra
-(`pip install "spatial-ephys[fieldshuffle]"`), so it lives under
-`spatial_ephys.analysis.field_shuffle` rather than the top-level namespace:
+and field-shuffle null distributions (segmentation and shuffles are gridscore's; no
+scikit-image needed). `spatial_ephys.field_shuffle_test` (old name `field_shuffle_significance`)
+returns the gridness and its shuffle distributions; `is_grid_cell` applies the 95th percentile:
 
 ```python
 from spatial_ephys.analysis.field_shuffle import is_grid_cell

@@ -76,10 +76,10 @@ object to every analysis. A rate map does not care whether the spikes came from 
 | `eeg_power_spectra.m` | `power_spectrum(eeg, pos2use, ...)` | public — FFT power spectrum, theta peak/s2n |
 | `eeg_instant_freq_power.m` | `instant_freq_power(eeg, filter_range, eeg_freq, pos_sample_rate)` | public — bandpass + Hilbert instantaneous phase/amp/freq |
 | `detect_ripples.m` | `detect_ripples(eeg, eeg_freq, rip_freq, rip_thresh)` | public — ripple/SWR detection; **default `rip_thresh` is 5, matching the MATLAB code (its own docstring wrongly claims 4 — see `FINDINGS.md`)** |
-| `fs_masterAnalysis.m` watershed step + `fs_fixWatershed.m` | `field_shuffle.watershed_fields(rate_map, occupancy)` | public — needs `spatial-ephys[fieldshuffle]` |
-| `fs_binMembLoc.m` | `field_shuffle.field_bin_locations(labels, rate_map)` | public — needs `spatial-ephys[fieldshuffle]` |
+| `fs_masterAnalysis.m` watershed step + `fs_fixWatershed.m` | `field_shuffle.watershed_fields(rate_map, occupancy)` | public — computed by gridscore |
+| `fs_binMembLoc.m` | `field_shuffle.field_bin_locations(labels, rate_map)` | public — computed by gridscore |
 | `fs_shufFields.m` | `field_shuffle.shuffle_fields(shape, field_bin_loc, static_bin, rng=...)` | public — involves genuine randomness, see docstring/`FINDINGS.md` |
-| `fs_masterAnalysis.m` | `field_shuffle.field_shuffle_significance(recording, electrode, cluster, ...)` | public — Recording-level redesign like `decode_crunch_data`, not bit-exact |
+| `fs_masterAnalysis.m` | `field_shuffle.field_shuffle_test(recording, electrode, cluster, ...)` | public — Recording-level redesign like `decode_crunch_data`, not bit-exact |
 | `identify_grid_cell.m` | `field_shuffle.is_grid_cell(recording, electrode, cluster, ...)` | public — see docstring/`FINDINGS.md` for 2 genuine MATLAB bugs found, not reproduced |
 | `read_INP_file.m` | `io.axona.read_inp(path)` | public — digital-timestamp (button/DIO) events; validated structurally, no example `.inp` ships with `Example_data` |
 | `read_stm_file.m` | `io.axona.read_stm(path)` | public — stimulator-timestamp events; validated structurally, no example `.stm` ships with `Example_data` |

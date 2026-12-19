@@ -30,6 +30,7 @@ from .analysis.direction import (
     led2v1_dir_offset,
     resultant_vector,
 )
+from .analysis.field_shuffle import field_shuffle_significance, field_shuffle_test
 from .analysis.grid import (
     autocorrelogram,
     cross_correlogram,
@@ -103,6 +104,8 @@ __all__ = [
     "fit_grid_ellipse",
     "regularise_elliptic_sac",
     "brandon_regularise",
+    "field_shuffle_test",
+    "field_shuffle_significance",
     "power_spectrum",
     "instant_freq_power",
     "detect_ripples",

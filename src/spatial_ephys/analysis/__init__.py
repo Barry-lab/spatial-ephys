@@ -26,6 +26,7 @@ from .grid import (
     spatial_autocorrelogram,
     square_grid_props,
 )
+from .field_shuffle import field_shuffle_significance, field_shuffle_test
 from .grid_ellipse import fit_grid_ellipse, regularise_elliptic_sac
 from .lfp import power_spectrum
 from .maps import occupancy_map, rate_map, smooth_ratemap, spike_map
@@ -71,6 +72,8 @@ __all__ = [
     "circular_linear_regression",
     "fit_grid_ellipse",
     "regularise_elliptic_sac",
+    "field_shuffle_test",
+    "field_shuffle_significance",
     "power_spectrum",
     "FFTParams",
     "power_spectrum_2d",

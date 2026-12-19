@@ -3,15 +3,12 @@
 import numpy as np
 import pytest
 
-skimage = pytest.importorskip(
-    "skimage", reason="scikit-image not installed (spatial-ephys[fieldshuffle])"
-)
-
-from spatial_ephys.analysis.field_shuffle import (  # noqa: E402
+from spatial_ephys.analysis.field_shuffle import (
     _brandon_gridness,
     _fix_watershed,
     field_bin_locations,
     field_shuffle_significance,
+    field_shuffle_test,
     is_grid_cell,
     shuffle_fields,
     watershed_fields,
@@ -74,8 +71,9 @@ def test_field_bin_locations_peaks_match_independent_check():
 
     for f in locs:
         mask = labels == f["label"]
-        expected_peak = np.unravel_index(np.nanargmax(np.where(mask, rm, np.nan)), rm.shape)
-        assert expected_peak == f["peak_index"]
+        # (value check, not index: gridscore breaks ties in MATLAB's column-major order)
+        assert rm[f["peak_index"]] == np.nanmax(np.where(mask, rm, np.nan))
+        assert mask[f["peak_index"]]
         # field size should equal n_other + the peak itself
         assert int(mask.sum()) == f["n_other"] + 1
 
@@ -354,3 +352,150 @@ def test_is_grid_cell_discriminates_example_cells(example_trial):
         assert result["is_grid"].shape == (4, 2)
         assert result["gridness"].shape == (4,)
         assert result["threshold"].shape == (4, 2)
+
+
+# --------------------------------------------------------------------------
+# gridscore does the work: the wrappers keep the library's row-major conventions
+# --------------------------------------------------------------------------
+def test_shuffle_fields_is_gridscores_shuffle_in_row_major_indices():
+    """Same draws through gridscore directly (column-major) give the wrapper's result."""
+    from gridscore import fields as gfields
+    from gridscore import shuffle as gshuf
+
+    rm, locs, _ = _two_field_setup(24)
+    ny, nx = rm.shape
+    unvisited = np.zeros(rm.shape, bool)
+    unvisited[:3, 18:] = True  # non-square-friendly static block
+    static_rm = np.flatnonzero(unvisited.ravel())
+    labels = watershed_fields(rm)
+    flds = gfields.bin_memb_loc(labels, rm)
+    static_cm = np.flatnonzero(unvisited.ravel(order="F"))
+    n_movable = rm.size - static_cm.size
+    draws = gshuf.draw_shuffle(np.random.default_rng(5), len(flds), n_movable)
+    shuf_cm = gshuf.shuf_fields_arrays(rm.shape, flds, static_cm, draws)
+    want = gshuf.apply_shuffle(np.arange(rm.size).reshape(rm.shape), shuf_cm)  # row-major sources
+
+    got = shuffle_fields(rm.shape, field_bin_locations(labels, rm), static_rm, rng=5)
+    assert np.array_equal(got, want)
+
+
+def test_shuffle_fields_accepts_generator_and_randomstate():
+    rm, locs, static_bin = _two_field_setup()
+    a = shuffle_fields(rm.shape, locs, static_bin, rng=np.random.default_rng(1))
+    b = shuffle_fields(rm.shape, locs, static_bin, rng=np.random.default_rng(1))
+    assert np.array_equal(a, b)
+    c = shuffle_fields(rm.shape, locs, static_bin, rng=np.random.RandomState(1))
+    assert sorted(c.ravel().tolist()) == list(range(rm.size))
+
+
+def test_shuffle_fields_null_is_statistically_stable():
+    """Different seeds give different shuffles, all permutations, field centres spread widely."""
+    rm, locs, static_bin = _two_field_setup(30)
+    centres = []
+    for seed in range(40):
+        inds = shuffle_fields(rm.shape, locs, static_bin, rng=seed)
+        assert sorted(inds.ravel().tolist()) == list(range(rm.size))
+        peak_r, peak_c = locs[0]["peak_index"]
+        centres.append(int(np.flatnonzero(inds.ravel() == peak_r * rm.shape[1] + peak_c)[0]))
+    assert len(set(centres)) > 20  # the first field's centre lands on many different bins
+
+
+def _random_walk_recording(n_side=30, n_pos=24000, seed=0, hole=True):
+    """Synthetic Recording: uniform positions, spikes from a few Gaussian fields; a corner
+    of the arena is never visited when ``hole`` is set (exercises the static-bin handling)."""
+    from spatial_ephys.core.recording import Electrode, Recording
+
+    rng = np.random.RandomState(seed)
+    ppm, bin_cm, fs = 300.0, 2.0, 50.0
+    bin_px = ppm / 100.0 * bin_cm
+    side = n_side * bin_px
+    xy = rng.uniform(0.0, side, size=(n_pos, 2))
+    if hole:
+        in_hole = (xy[:, 0] < 0.25 * side) & (xy[:, 1] < 0.25 * side)
+        xy[in_hole] = xy[in_hole] + 0.3 * side
+    centres = np.array([[0.3, 0.3], [0.7, 0.35], [0.5, 0.75], [0.2, 0.8]]) * side
+    d2 = ((xy[:, None, :] - centres[None]) ** 2).sum(-1)
+    rate = 6.0 * np.exp(-d2 / (2 * (0.08 * side) ** 2)).sum(1)
+    spk_idx = np.repeat(np.arange(n_pos), rng.poisson(rate / fs))
+    pos_times = np.arange(n_pos) / fs
+    rec = Recording(
+        name="synthetic",
+        xy=xy,
+        direction=np.zeros(n_pos),
+        speed=np.zeros(n_pos),
+        pos_times=pos_times,
+        pos_sample_rate=fs,
+        pixels_per_metre=ppm,
+        window=(0.0, side, 0.0, side),
+        electrodes={
+            1: Electrode(
+                1,
+                spike_times=pos_times[spk_idx],
+                pos_index=spk_idx,
+                clusters=np.zeros(len(spk_idx), dtype=int),
+            )
+        },
+    )
+    return rec
+
+
+def test_field_shuffle_test_on_synthetic_recording():
+    from gridscore import fs_gridness as fg
+
+    import spatial_ephys as se
+
+    rec = _random_walk_recording()
+    result = field_shuffle_test(rec, 1, 0, n_shuffles=5, rng=0)
+    assert result["gridness"].shape == (4,)
+    assert result["p95"].shape == (4, 2)
+    assert result["gridness_from_shuffle"].shape == (4, 2, 5)
+    assert np.isfinite(result["grid_scale"])
+    # the real cell's scores are gridscore's four scores of its SAC
+    rm = se.rate_map(rec, 1, 0, smoothing="gaussian", smooth_size=1.5)
+    sac = se.spatial_autocorrelogram(rm)
+    want, scale = fg.gridness4(sac, return_scale=True)
+    assert np.allclose(result["gridness"], want, equal_nan=True)
+    assert result["grid_scale"] == scale
+    assert np.isfinite(result["gridness_from_shuffle"][2:, 1]).any()
+    # reproducible for a seed (Generator inside), differs between seeds
+    again = field_shuffle_test(rec, 1, 0, n_shuffles=5, rng=0)
+    other = field_shuffle_test(rec, 1, 0, n_shuffles=5, rng=1)
+    assert np.array_equal(
+        result["gridness_from_shuffle"], again["gridness_from_shuffle"], equal_nan=True
+    )
+    assert not np.array_equal(
+        result["gridness_from_shuffle"], other["gridness_from_shuffle"], equal_nan=True
+    )
+
+
+def test_field_shuffle_significance_is_an_alias_of_field_shuffle_test():
+    import spatial_ephys as se
+    import spatial_ephys.analysis as an
+
+    assert field_shuffle_significance is field_shuffle_test
+    assert se.field_shuffle_test is field_shuffle_test
+    assert an.field_shuffle_test is field_shuffle_test
+    assert "field_shuffle_test" in se.__all__ and "field_shuffle_test" in an.__all__
+
+
+def test_field_shuffle_test_keep_ratemaps_and_randomstate_synthetic():
+    rec = _random_walk_recording(seed=3)
+    result = field_shuffle_test(
+        rec, 1, 0, n_shuffles=3, keep_ratemaps=True, rng=np.random.RandomState(0)
+    )
+    rms = result["ratemaps"]
+    assert len(rms["temporal_shuffle"]) == 3 and len(rms["field_shuffle"]) == 3
+    assert all(m.shape == rms["real"].shape for m in rms["field_shuffle"])
+    # a field shuffle only moves bins: the multiset of rates is not the same after smoothing,
+    # but the never-visited hole stays NaN in every shuffled map
+    hole = np.isnan(rms["real"])
+    assert hole.any()
+    assert all(np.array_equal(np.isnan(m), hole) for m in rms["field_shuffle"])
+
+
+def test_is_grid_cell_on_synthetic_recording():
+    rec = _random_walk_recording(seed=4)
+    result = is_grid_cell(rec, 1, 0, n_shuffles=4, rng=0)
+    assert result["is_grid"].shape == (4, 2) and result["is_grid"].dtype == bool
+    assert result["gridness"].shape == (4,)
+    assert result["threshold"].shape == (4, 2)
