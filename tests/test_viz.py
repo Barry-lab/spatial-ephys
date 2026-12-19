@@ -9,11 +9,11 @@ ground-truth -- no MATLAB comparison is meaningful for a figure.
 import numpy as np
 import pytest
 
-matplotlib = pytest.importorskip("matplotlib", reason="matplotlib not installed (barrylab[plot])")
+matplotlib = pytest.importorskip("matplotlib", reason="matplotlib not installed (spatial-ephys[plot])")
 matplotlib.use("Agg")  # headless backend for CI/test environments
 
-from barrylab.viz.colormaps import TINT_CMAP  # noqa: E402
-from barrylab.viz.plots import image_rm  # noqa: E402
+from spatial_ephys.viz.colormaps import TINT_CMAP  # noqa: E402
+from spatial_ephys.viz.plots import image_rm  # noqa: E402
 
 
 def test_tint_cmap_has_five_levels_matching_matlab_literal():
@@ -57,7 +57,7 @@ def test_image_rm_all_unvisited_gives_nan_title():
 
 
 def test_image_rm_runs_on_real_ratemap(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, 2, 3)

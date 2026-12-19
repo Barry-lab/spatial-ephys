@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from barrylab.analysis.line_trajectory import best_line, line_residual, reget_line_band
+from spatial_ephys.analysis.line_trajectory import best_line, line_residual, reget_line_band
 
 
 def _extract_pmat(event):

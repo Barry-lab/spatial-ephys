@@ -3,7 +3,7 @@
 Ports ``eeg_power_spectra.m`` (FFT-based power spectrum), ``eeg_instant_freq_power.m``
 (bandpass + Hilbert instantaneous phase/amplitude/frequency), and
 ``detect_ripples.m`` (Csicsvari-style high-frequency ripple/SWR detection).
-Requires :class:`~barrylab.core.recording.Recording` loaded with
+Requires :class:`~spatial_ephys.core.recording.Recording` loaded with
 ``load_dacq(..., load_lfp=True)``.
 """
 

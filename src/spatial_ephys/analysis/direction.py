@@ -55,7 +55,7 @@ def head_direction_map(
 ):
     """Firing rate (Hz) as a function of head direction, for one cluster.
 
-    The directional analogue of :func:`~barrylab.analysis.maps.rate_map`:
+    The directional analogue of :func:`~spatial_ephys.analysis.maps.rate_map`:
     occupancy and spikes are binned over direction and smoothed **circularly**
     (the ends wrap) before dividing.
 

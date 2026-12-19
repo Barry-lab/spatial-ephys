@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from barrylab.analysis.spatial import adaptive_binning, spatial_information
+from spatial_ephys.analysis.spatial import adaptive_binning, spatial_information
 
 
 def test_spatial_information_hand_example():

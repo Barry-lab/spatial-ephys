@@ -16,7 +16,7 @@ light). The fixture's `data.pos.xy` was made with a plain **midpoint** of the tw
 LEDs — our port matches that to 1e-13. For this trial the back LED is tracked only
 53% of the time, so the two conventions differ by up to ~8 px (~1 bin).
 
-- `barrylab` implements both via `load_dacq(..., head_pos_weighting=...)`.
+- `spatial_ephys` implements both via `load_dacq(..., head_pos_weighting=...)`.
 - Default is `"tracking"` (faithful to the current repo). `"midpoint"` reproduces
   the fixture / legacy behaviour.
 - **Question for the PI:** which is canonical going forward? The weighted mean is
@@ -1399,13 +1399,13 @@ can be ported at all.
 ## 23. `image_rm.m`/`tintColorMap.m` -> `viz/plots.py`/`viz/colormaps.py`
 
 Ported the small plotting/visualisation helper into a new `viz/` layer
-(`src/barrylab/viz/colormaps.py::TINT_CMAP`, `viz/plots.py::image_rm`),
+(`src/spatial_ephys/viz/colormaps.py::TINT_CMAP`, `viz/plots.py::image_rm`),
 matching the plan's `[plot]` extra (`matplotlib`, already an optional
 dependency in `pyproject.toml`) and, like `analysis/field_shuffle.py`'s
-`scikit-image` precedent, **not** imported by the top-level `barrylab`
-package (`import barrylab` should not require `matplotlib` for a user who
+`scikit-image` precedent, **not** imported by the top-level `spatial_ephys`
+package (`import spatial_ephys` should not require `matplotlib` for a user who
 only wants the numerical analysis) — import directly via
-`from barrylab.viz.plots import image_rm`.
+`from spatial_ephys.viz.plots import image_rm`.
 
 `TINT_CMAP` is the literal 5-colour RGB triplet list from `tintColorMap.m`
 wrapped as a `matplotlib.colors.ListedColormap`. `image_rm(rm, cmap=None,

@@ -35,6 +35,6 @@ jobs:
           uv run ruff format --check .
       - name: Type-check (advisory)
         continue-on-error: true
-        run: uv run mypy src/barrylab
+        run: uv run mypy src/spatial_ephys
       - name: Test
-        run: uv run pytest --cov=barrylab --cov-report=term-missing
+        run: uv run pytest --cov=spatial_ephys --cov-report=term-missing

@@ -1,114 +1,96 @@
-"""barrylab — spatial-coding analysis for tetrode and Neuropixels recordings.
+"""Compatibility alias: the ``barrylab`` package is now called ``spatial_ephys``.
 
-Front-end loaders (DACQ today; Neuropixels/Open Ephys next) populate a common
-:class:`~barrylab.core.recording.Recording`, which the analysis functions
-consume. Typical use::
+``import barrylab`` keeps working (with a DeprecationWarning). The public API is
+re-exported, and every ``barrylab.<sub.module>`` path resolves lazily to the
+*same module object* as ``spatial_ephys.<sub.module>`` (so pickles written under
+the old names still load, and optional submodules such as
+``barrylab.analysis.field_shuffle`` only import their extra dependencies when
+actually requested).
 
-    import barrylab as bl
-
-    rec = bl.load_dacq("/data/r1838_10-12-14/83812141")
-    rmap = bl.rate_map(rec, electrode=2, cluster=3)
-    bits_per_spike, _ = bl.spatial_information(rmap, bl.occupancy_map(rec))
+Kept syntax-compatible with old Pythons (no f-string specifiers, no walrus).
 """
 
-from .io.neuropixels import load_neuropixels
-from .analysis._stats import nan_corr
-from .analysis.decoding import (
-    decode_calc_post,
-    decode_calc_bayes_post,
-    decode_crunch_data,
-    decode_process_post,
-    decode_get_spike_counts,
-)
-from .analysis.direction import (
-    circular_mean,
-    directional_fft,
-    directional_occupancy,
-    directionality,
-    head_direction_map,
-    head_direction_stats,
-    led2v1_dir_offset,
-    resultant_vector,
-)
-from .analysis.grid import (
-    cross_correlogram,
-    fast_gridness,
-    grid_properties,
-    grid_score,
-    gridness,
-    spatial_autocorrelogram,
-    square_grid_props,
-)
-from .analysis.grid_ellipse import brandon_regularise, fit_grid_ellipse, regularise_elliptic_sac
-from .analysis.grid_phase import cross_sac_props
-from .analysis.lfp import detect_ripples, instant_freq_power, power_spectrum
-from .analysis.line_trajectory import best_line, line_residual, reget_line_band
-from .analysis.maps import occupancy_map, rate_map, smooth_ratemap, spike_map
-from .analysis.phase_precession import circular_linear_regression
-from .analysis.place_fields import field_stats, spatial_coherence, spatial_correlation
-from .analysis.pxd import place_by_direction, pxd
-from .analysis.spatial import adaptive_binning, spatial_information, true_ppm_bounding_box
-from .analysis.spatial_fft import FFTParams, grid_fft_components, power_spectrum_2d, to_polar_fft
-from .core.recording import Electrode, Recording
-from .io.axona import eeg_convert_to_volts, load_dacq, read_inp, read_stm, write_cut
+import importlib
+import importlib.abc
+import importlib.machinery
+import importlib.util
+import sys
+import warnings
 
-__version__ = "0.1.0"
+warnings.warn(
+    "the barrylab package is now called spatial_ephys; `import barrylab` still "
+    "works but will be removed in a future release; use `import spatial_ephys`",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
-__all__ = [
-    "Recording",
-    "Electrode",
-    "load_dacq",
-    "load_neuropixels",
-    "read_inp",
-    "read_stm",
-    "write_cut",
-    "eeg_convert_to_volts",
-    "rate_map",
-    "occupancy_map",
-    "spike_map",
-    "smooth_ratemap",
-    "spatial_information",
-    "adaptive_binning",
-    "true_ppm_bounding_box",
-    "spatial_autocorrelogram",
-    "gridness",
-    "grid_properties",
-    "grid_score",
-    "fast_gridness",
-    "cross_correlogram",
-    "cross_sac_props",
-    "square_grid_props",
-    "head_direction_map",
-    "head_direction_stats",
-    "directional_occupancy",
-    "circular_mean",
-    "resultant_vector",
-    "directionality",
-    "directional_fft",
-    "led2v1_dir_offset",
-    "field_stats",
-    "spatial_coherence",
-    "spatial_correlation",
-    "nan_corr",
-    "pxd",
-    "place_by_direction",
-    "decode_calc_post",
-    "decode_calc_bayes_post",
-    "decode_get_spike_counts",
-    "decode_process_post",
-    "decode_crunch_data",
-    "circular_linear_regression",
-    "fit_grid_ellipse",
-    "regularise_elliptic_sac",
-    "brandon_regularise",
-    "power_spectrum",
-    "instant_freq_power",
-    "detect_ripples",
-    "best_line",
-    "reget_line_band",
-    "line_residual",
-    "FFTParams",
-    "power_spectrum_2d",
-    "to_polar_fft",
-    "grid_fft_components",
-]
+import spatial_ephys  # noqa: E402
+from spatial_ephys import *  # noqa: E402,F401,F403
+from spatial_ephys import __all__, __version__  # noqa: E402,F401
+
+_OLD = "barrylab"
+_NEW = "spatial_ephys"
+
+
+class _AliasLoader(importlib.abc.Loader):
+    """Hand back the already-imported real module under the old name."""
+
+    def __init__(self, real_name):
+        self._real_name = real_name
+        self._real_spec = None
+
+    def create_module(self, spec):
+        module = importlib.import_module(self._real_name)
+        self._real_spec = getattr(module, "__spec__", None)
+        return module
+
+    def exec_module(self, module):
+        # The import machinery overwrote module.__spec__ with the alias spec;
+        # restore the real one so the module still identifies as spatial_ephys.
+        if self._real_spec is not None:
+            module.__spec__ = self._real_spec
+
+
+class _AliasFinder(importlib.abc.MetaPathFinder):
+    """Map ``barrylab.<x>`` onto ``spatial_ephys.<x>``."""
+
+    def find_spec(self, fullname, path=None, target=None):
+        if not fullname.startswith(_OLD + "."):
+            return None
+        real_name = _NEW + fullname[len(_OLD):]
+        try:
+            real_spec = importlib.util.find_spec(real_name)
+        except (ImportError, ValueError):
+            return None
+        if real_spec is None:
+            return None
+        spec = importlib.machinery.ModuleSpec(
+            fullname,
+            _AliasLoader(real_name),
+            is_package=real_spec.submodule_search_locations is not None,
+        )
+        return spec
+
+
+sys.meta_path[:] = [f for f in sys.meta_path if type(f).__name__ != "_AliasFinder"]
+sys.meta_path.insert(0, _AliasFinder())
+
+# Subpackages that spatial_ephys imports eagerly: alias them up front so that
+# plain attribute access (``barrylab.analysis``) works on every Python version.
+for _sub in ("core", "io", "analysis"):
+    importlib.import_module(_OLD + "." + _sub)
+del _sub
+
+
+def __getattr__(name):
+    # PEP 562 (Python 3.7+): lazily resolve e.g. ``barrylab.viz`` without an
+    # explicit ``import barrylab.viz``.
+    if name.startswith("_"):
+        raise AttributeError(name)
+    fullname = _OLD + "." + name
+    try:
+        return importlib.import_module(fullname)
+    except ModuleNotFoundError as exc:
+        if exc.name in (fullname, _NEW + "." + name):
+            raise AttributeError("module %r has no attribute %r" % (_OLD, name))
+        raise

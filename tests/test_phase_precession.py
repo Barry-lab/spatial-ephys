@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from barrylab.analysis.phase_precession import _kempter_corr, circular_linear_regression
+from spatial_ephys.analysis.phase_precession import _kempter_corr, circular_linear_regression
 
 # Fisher (1993) dataset B.20 (p.252), example 6.9 (p.160) -- embedded in
 # circ_regress_cb.m's own docstring as a worked example.

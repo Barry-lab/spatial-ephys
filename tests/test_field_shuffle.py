@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 skimage = pytest.importorskip(
-    "skimage", reason="scikit-image not installed (barrylab[fieldshuffle])"
+    "skimage", reason="scikit-image not installed (spatial-ephys[fieldshuffle])"
 )
 
-from barrylab.analysis.field_shuffle import (  # noqa: E402
+from spatial_ephys.analysis.field_shuffle import (  # noqa: E402
     _brandon_gridness,
     _fix_watershed,
     field_bin_locations,
@@ -93,7 +93,7 @@ def test_field_bin_locations_polar_offsets_are_consistent():
 
 
 def test_watershed_fields_on_example_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, 2, 3, smoothing="gaussian", smooth_size=3)
@@ -192,7 +192,7 @@ def test_shuffle_fields_runs_on_real_grid_and_non_grid_cells(example_trial):
     # whose peak sits on an unvisited bin, which reliably (0/30 seeds)
     # over-constrained the allocation before that fix. Confirms it now
     # succeeds across several seeds for every example cluster, grid or not.
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     occ = bl.occupancy_map(rec, 2.0)
@@ -262,7 +262,7 @@ def test_shuffle_fields_preserves_relative_field_compactness():
 
 
 def test_shuffle_fields_runs_on_example_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, 2, 3, smoothing="gaussian", smooth_size=3)
@@ -288,8 +288,8 @@ def test_shuffle_fields_runs_on_example_grid_cell(example_trial):
 # `data.pos` that would have errored on every real MATLAB call).
 # --------------------------------------------------------------------------
 def test_brandon_gridness_matches_best_of_both_methods():
-    from barrylab.analysis.grid import fast_gridness, spatial_autocorrelogram
-    from barrylab.analysis.grid_ellipse import brandon_regularise
+    from spatial_ephys.analysis.grid import fast_gridness, spatial_autocorrelogram
+    from spatial_ephys.analysis.grid_ellipse import brandon_regularise
 
     def hex_grid_map(n=81, spacing=10.0, sigma=2.0, stretch_x=1.6):
         yy, xx = np.mgrid[0:n, 0:n]
@@ -313,7 +313,7 @@ def test_brandon_gridness_matches_best_of_both_methods():
 
 
 def test_field_shuffle_significance_runs_end_to_end(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     result = field_shuffle_significance(rec, 2, 3, n_shuffles=4, rng=0)
@@ -322,7 +322,7 @@ def test_field_shuffle_significance_runs_end_to_end(example_trial):
     assert result["gridness_from_shuffle"].shape == (4, 2, 4)
     assert np.isfinite(result["grid_scale"])
     # standard gridness (no correction) should match fast_gridness directly
-    from barrylab.analysis.grid import fast_gridness
+    from spatial_ephys.analysis.grid import fast_gridness
 
     sac = bl.spatial_autocorrelogram(bl.rate_map(rec, 2, 3, smoothing="gaussian", smooth_size=1.5))
     expected_std, expected_exp, _ = fast_gridness(sac)
@@ -331,7 +331,7 @@ def test_field_shuffle_significance_runs_end_to_end(example_trial):
 
 
 def test_field_shuffle_significance_keep_ratemaps(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     result = field_shuffle_significance(rec, 2, 3, n_shuffles=2, keep_ratemaps=True, rng=1)
@@ -346,7 +346,7 @@ def test_field_shuffle_significance_keep_ratemaps(example_trial):
 
 
 def test_is_grid_cell_discriminates_example_cells(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     for cluster in (1, 3, 4, 5):

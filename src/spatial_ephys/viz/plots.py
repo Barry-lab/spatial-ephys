@@ -1,9 +1,9 @@
 """Ratemap plotting. Port of ``image_rm.m`` (+ ``tintColorMap.m``, see
-:mod:`barrylab.viz.colormaps`).
+:mod:`spatial_ephys.viz.colormaps`).
 
-Requires the ``plot`` extra (``pip install "barrylab[plot]"`` -- matplotlib).
+Requires the ``plot`` extra (``pip install "spatial-ephys[plot]"`` -- matplotlib).
 As with the rest of this ``viz`` package, this module is *not* imported by
-the top-level ``barrylab`` package.
+the top-level ``spatial_ephys`` package.
 """
 
 import matplotlib.pyplot as plt
@@ -28,7 +28,7 @@ def image_rm(rm, cmap=None, ax=None):
         Firing rate per spatial bin; NaN for unvisited bins.
     cmap : matplotlib colormap, optional
         Colour map to draw with. Default: the 5-level tint map
-        (:data:`barrylab.viz.colormaps.TINT_CMAP`), matching the MATLAB
+        (:data:`spatial_ephys.viz.colormaps.TINT_CMAP`), matching the MATLAB
         default (``color2use='tintColorMap'`` when not otherwise specified).
         Pass e.g. ``matplotlib.pyplot.get_cmap("viridis", 10)`` for a
         different/finer map (MATLAB's ``image_rm(rm, 'parula(10)')``).

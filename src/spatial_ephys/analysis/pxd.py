@@ -60,10 +60,10 @@ def pxd(spikes, times, max_iter=PXD_MAX_ITER, accuracy=PXD_ACCURACY, tol=PXD_TOL
     ----------
     spikes : ndarray (n_dir_bins, n_y_bins, n_x_bins)
         Spike counts per (direction, position) bin, e.g. from
-        :func:`~barrylab.analysis._binning.histnd`.
+        :func:`~spatial_ephys.analysis._binning.histnd`.
     times : ndarray, same shape as ``spikes``
         Dwell time in **seconds** per bin.
-    max_iter, accuracy, tol : see :mod:`barrylab.params` (``PXD_*``).
+    max_iter, accuracy, tol : see :mod:`spatial_ephys.params` (``PXD_*``).
 
     Returns
     -------
@@ -145,7 +145,7 @@ def place_by_direction(
     electrode, cluster : int
     bin_cm : float
         Spatial bin size in cm (coarser than a plain rate map — see
-        :mod:`barrylab.params` ``PXD_POS_BIN_CM`` docstring).
+        :mod:`spatial_ephys.params` ``PXD_POS_BIN_CM`` docstring).
     dir_bin_deg : float
         Directional bin width in degrees.
     smooth : bool

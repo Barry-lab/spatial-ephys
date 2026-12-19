@@ -17,7 +17,7 @@ Ports the whole of ``FieldShuffle/``:
 - :func:`is_grid_cell` — compare a cell's gridness against its own shuffle
   distributions at a given percentile (``identify_grid_cell.m``).
 
-Requires the ``scikit-image`` extra (``pip install "barrylab[fieldshuffle]"``).
+Requires the ``scikit-image`` extra (``pip install "spatial-ephys[fieldshuffle]"``).
 """
 
 import numpy as np
@@ -376,15 +376,15 @@ def field_shuffle_significance(
     """Gridness of a cell vs. its own temporal- and field-shuffle distributions.
 
     A ``Recording``-level redesign of ``fs_masterAnalysis.m`` (like
-    :func:`~barrylab.analysis.decoding.decode_crunch_data` -- validate the
+    :func:`~spatial_ephys.analysis.decoding.decode_crunch_data` -- validate the
     component functions individually; this end-to-end orchestrator is not
     bit-exact, and its field-shuffle step involves genuine randomness that
     can never be bit-exact regardless, see :func:`shuffle_fields`).
 
     For the real cell, builds a ratemap and gets four gridness measures
     (standard and expanding, each with and without Brandon-method ellipse
-    correction — see :func:`~barrylab.analysis.grid.fast_gridness` and
-    :func:`~barrylab.analysis.grid_ellipse.brandon_regularise`). Then repeats
+    correction — see :func:`~spatial_ephys.analysis.grid.fast_gridness` and
+    :func:`~spatial_ephys.analysis.grid_ellipse.brandon_regularise`). Then repeats
     this ``n_shuffles`` times for two null distributions: a **temporal**
     shuffle (spikes' position-sample indices rotated by a random amount,
     with at least ``min_temporal_rotation_s`` seconds either side of zero)

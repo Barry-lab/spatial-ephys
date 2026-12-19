@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from barrylab.analysis._binning import histnd
-from barrylab.analysis.pxd import pxd
+from spatial_ephys.analysis._binning import histnd
+from spatial_ephys.analysis.pxd import pxd
 
 
 def test_histnd_2d_matches_hand_computation():
@@ -87,7 +87,7 @@ def test_pxd_rejects_mismatched_shapes():
 
 
 def test_place_by_direction_on_example(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     p, d = bl.place_by_direction(rec, 2, 3)
@@ -114,8 +114,8 @@ def test_place_by_direction_uses_correct_x_extent_on_non_square_window():
     # deliberately non-square synthetic case is needed to actually exercise
     # the fix. X spans 0-300, Y spans 0-100 -- a bug reusing max(y)=100 for
     # the x extent would badly truncate the x-axis bin count/coverage.
-    import barrylab as bl
-    from barrylab.core.recording import Electrode, Recording
+    import spatial_ephys as bl
+    from spatial_ephys.core.recording import Electrode, Recording
 
     rng = np.random.RandomState(0)
     n_pos = 4000

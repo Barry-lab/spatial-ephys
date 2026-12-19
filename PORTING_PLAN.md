@@ -1,11 +1,11 @@
-# barrylab — Master Porting Plan
+# spatial_ephys — Master Porting Plan
 
-Porting the Barry lab MATLAB toolbox (`Universal_Matlab`) to the Python package **barrylab**.
+Porting the Barry lab MATLAB toolbox (`Universal_Matlab`) to the Python package **spatial_ephys**.
 Architecture: `io/` loaders fill a `core/Recording` → `analysis/` pure functions consume a Recording or
 NumPy arrays and never touch disk.
 
 Current package layout (for module-home mapping below):
-`src/barrylab/io/axona.py`, `core/recording.py`, `analysis/{maps,spatial,grid,direction}.py`.
+`src/spatial_ephys/io/axona.py`, `core/recording.py`, `analysis/{maps,spatial,grid,direction}.py`.
 New analysis modules proposed here (`place_fields`, `pxd`, `decoding`, `line_trajectory`,
 `grid_ellipse`, `spatial_fft`, `lfp`, `field_shuffle`, `_stats`) are additive.
 
@@ -115,7 +115,7 @@ Consumes = **R** (Recording) or **A** (arrays). Oracle: **GF** = golden fixture 
 **STRUCT** = structural only; **MAT** = shipped `.mat` oracle.
 
 ### Analysis_Dir — head direction
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `cb_circMean` | `analysis/direction.py::circular_mean` | A | no | GF+SYN | core |
 | `kldiv` | use `scipy.stats.entropy(base=2)` (don't port verbatim; keep sym/js only if needed) | A | no | SYN | skip/superseded |
@@ -129,7 +129,7 @@ Watch-points: `circular_mean` returns `[0,2π)` vs CircStats `(-π,π]` — `led
 base-2 (bits). `imfilter 'symmetric'`→ndimage `reflect`, `'circular'`→`wrap`.
 
 ### Analysis_Freq — theta / LFP
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `getegf` (+ `.egf` reader) | `io/axona.py::_read_egf` | path | **YES (lfp)** | GF | core (infra) |
 | `eeg_convert_to_volts` | `io/axona.py::_eeg_to_volts` | A+meta | **YES (lfp)** | SYN+GF | core (infra) |
@@ -154,7 +154,7 @@ back lands in column 1 (identical memory positions to a proper n×1 vector) — 
 harmless memory-waste bug, not a correctness bug, and the port just uses correctly-shaped 1-D arrays.
 
 ### Analysis_Spatial_Field — place-field / spatial stats
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `pcFieldStats` | `analysis/place_fields.py::field_stats` | A | no | GF+SYN | useful |
 | `spatialCoherance` | `place_fields.py::spatial_coherence` | A | no | GF (matches Tint) | useful |
@@ -171,7 +171,7 @@ vector (docstring says mean — averaging line is commented out); preserve, expo
 `bwlabel(_,4)`→`scipy.ndimage.label` with 4-conn structure.
 
 ### Analysis_Grid — remaining
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `gridEllipse_fit` | `analysis/grid_ellipse.py::fit_grid_ellipse` | A | no | GF | useful |
 | `gridEllipse_correct` | `grid_ellipse.py::regularise_elliptic_sac` | A | no | GF | useful |
@@ -199,7 +199,7 @@ collapse via `label`+`center_of_mass`; `imrotate` is CCW-positive vs scipy `rota
 `scipy.ndimage` except watershed.
 
 ### Decoding
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `decode_calcPost` | `analysis/decoding.py::decode_calc_post` | A | no | GF (bit-exact) | core |
 | `decode_getSpkCnt` | `decoding.py::decode_get_spike_counts` | A | no | GF | core |
@@ -220,7 +220,7 @@ MATLAB round-half-away vs numpy round-half-even, and a latent overlap inconsiste
 reshapes pos contiguously → mis-assigns true position for overlapping windows).
 
 ### Read_Bin_Data + Analysis_General — loaders & misc
-| function | barrylab target | consumes | needs-infra | oracle | priority |
+| function | spatial_ephys target | consumes | needs-infra | oracle | priority |
 |---|---|---|---|---|---|
 | `read_eeg_file` | `io/axona.py::_read_eeg` | path | **YES (lfp field)** | GF | core (unblocks theta) |
 | *EGF reader* (no `.m` here) | `io/axona.py::_read_egf` | path | **YES (lfp field)** | GF/STRUCT | useful (write fresh) |
@@ -301,7 +301,7 @@ loop logic (confirmed a genuine infinite loop, not just "logic" — see `FINDING
   superseded by ported `load_dacq`). `.mat`/`.zip`/RatPaths are data, not code (but usable as fixtures).
 - **`lineTraj_testScript.m`** — convert to a pytest roundtrip against `pMat_data.mat`; don't port.
 - **`*.m~`** (`decoded_getSpkCnt.m~`, `decoded_getSpkCntPerWindow.m~`) — editor backups; ignore.
-- **`image_rm.m` / `tintColorMap.m`** — plotting; **DONE**, ported to a `viz/` layer (`src/barrylab/viz/plots.py`, `colormaps.py`), not `analysis/` — see `FINDINGS.md` §23.
+- **`image_rm.m` / `tintColorMap.m`** — plotting; **DONE**, ported to a `viz/` layer (`src/spatial_ephys/viz/plots.py`, `colormaps.py`), not `analysis/` — see `FINDINGS.md` §23.
 
 ---
 

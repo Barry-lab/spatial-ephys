@@ -4,7 +4,7 @@ import numpy as np
 
 
 def test_load_lfp_all_channels(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=True)
     assert len(rec.lfp) >= 1
@@ -19,21 +19,21 @@ def test_load_lfp_all_channels(example_trial):
 
 
 def test_load_lfp_selective_channels(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     assert list(rec.lfp.keys()) == [1]
 
 
 def test_load_lfp_false_loads_nothing(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=False)
     assert rec.lfp == {}
 
 
 def test_egf_channel_prefers_high_rate_over_eeg(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     # the example trial ships both .eeg (250Hz) and .egf (4.8kHz) for ch1;
@@ -45,7 +45,7 @@ def test_egf_channel_prefers_high_rate_over_eeg(example_trial):
 def test_lfp_shows_plausible_theta_peak(example_trial):
     """A crude physiological sanity check: the dominant 4-12Hz frequency in a
     foraging rat's hippocampal LFP should fall in the classic theta band."""
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     sig = rec.lfp[1]["samples"]
@@ -59,7 +59,7 @@ def test_lfp_shows_plausible_theta_peak(example_trial):
 
 
 def test_eeg_convert_to_volts_scales_by_adc_and_gain():
-    from barrylab.io.axona import eeg_convert_to_volts
+    from spatial_ephys.io.axona import eeg_convert_to_volts
 
     settings = [
         ("ADC_fullscale_mv", "1500"),
@@ -74,7 +74,7 @@ def test_eeg_convert_to_volts_scales_by_adc_and_gain():
 def test_eeg_convert_to_volts_rejects_unknown_kind():
     import pytest
 
-    from barrylab.io.axona import eeg_convert_to_volts
+    from spatial_ephys.io.axona import eeg_convert_to_volts
 
     settings = [("ADC_fullscale_mv", "1500"), ("gain_ch_0", "1000")]
     with pytest.raises(ValueError):
@@ -87,9 +87,9 @@ def test_load_lfp_gain_uses_actual_hardware_channel_not_slot(example_trial):
     slot number. Exercises the full load path (the direct eeg_convert_to_volts
     unit test bypasses it). On r1838, EEG slot 1 -> hardware channel 4 ->
     gain_ch_3, NOT gain_ch_0."""
-    import barrylab as bl
-    from barrylab.io._axona_files import key_value, read_axona_file
-    from barrylab.io.axona import _read_egf
+    import spatial_ephys as bl
+    from spatial_ephys.io._axona_files import key_value, read_axona_file
+    from spatial_ephys.io.axona import _read_egf
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     settings, _ = read_axona_file(example_trial + ".set", has_binary=False)

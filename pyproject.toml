@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "barrylab"
-version = "0.1.0"
+name = "spatial-ephys"
+version = "0.2.0"
 description = "Spatial-coding analysis for tetrode (DACQ) and Neuropixels recordings"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -45,7 +45,7 @@ Homepage = "https://github.com/Barry-lab/PythonSpkAnalysis"
 Source = "https://github.com/Barry-lab/PythonSpkAnalysis"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/barrylab"]
+packages = ["src/spatial_ephys", "src/barrylab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

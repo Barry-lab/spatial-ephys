@@ -1,7 +1,7 @@
 """Axona / DACQ front-end loader.
 
 ``load_dacq`` reads a raw DACQ trial (a set of files sharing one basename) and
-returns a :class:`~barrylab.core.recording.Recording`. It ports the master
+returns a :class:`~spatial_ephys.core.recording.Recording`. It ports the master
 ``read_DACQ.m`` and the per-file readers ``read_pos_file.m``,
 ``read_tetrode_file.m`` and ``read_cut_file.m``. Also ports the standalone
 auxiliary readers/writer :func:`read_inp` (``read_INP_file.m``), :func:`read_stm`
@@ -336,7 +336,7 @@ def _read_egf(path):
     """Read a ``.egf`` file (4.8 kHz, signed 16-bit, little-endian).
 
     Port of ``getegf.m``, minus its optional decimation step (kept out of
-    this low-level reader; see :mod:`barrylab.analysis.lfp` for an explicit,
+    this low-level reader; see :mod:`spatial_ephys.analysis.lfp` for an explicit,
     clearly-caveated resampling helper -- MATLAB's ``decimate()`` uses a
     specific IIR filter design that is not guaranteed to reproduce bit-exact
     in another language/library, so the raw undecimated signal is the
@@ -468,10 +468,10 @@ def load_dacq(
         ``.eeg`` where both exist). If a list of channel numbers, load only
         those. ``False`` (default) skips LFP loading.
     max_speed, box_car
-        Position-processing parameters (see :mod:`barrylab.params`).
+        Position-processing parameters (see :mod:`spatial_ephys.params`).
     head_pos_weighting : {"tracking", "midpoint"}
         Two-LED head-position convention; see
-        :func:`barrylab.io._position.postprocess_pos_data`.
+        :func:`spatial_ephys.io._position.postprocess_pos_data`.
 
     Returns
     -------

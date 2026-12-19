@@ -1,8 +1,8 @@
 """Neuropixels front-end loader (EXPERIMENTAL, lightly tested).
 
 Turns a *spike-sorted* Neuropixels recording plus a *separate position track*
-into a :class:`~barrylab.core.recording.Recording`, so every spatial analysis
-in :mod:`barrylab` (rate maps, gridness, head direction, decoding, ...) works
+into a :class:`~spatial_ephys.core.recording.Recording`, so every spatial analysis
+in :mod:`spatial_ephys` (rate maps, gridness, head direction, decoding, ...) works
 on Neuropixels data unchanged.
 
 Two things a Neuropixels experiment gives you that this loader consumes:
@@ -11,7 +11,7 @@ Two things a Neuropixels experiment gives you that this loader consumes:
    with Kilosort). This loader does NOT sort -- it reads *already-sorted*
    output. Point ``sorting`` at a Kilosort/phy output folder and it is read via
    `SpikeInterface <https://spikeinterface.readthedocs.io>`_
-   (``pip install "barrylab[neuropixels]"``); or pass any SpikeInterface
+   (``pip install "spatial-ephys[neuropixels]"``); or pass any SpikeInterface
    ``Sorting`` object, or in fact any object exposing ``get_unit_ids()``,
    ``get_unit_spike_train(unit_id)`` (spike sample indices) and a
    ``sampling_frequency``.
@@ -54,7 +54,7 @@ def _resolve_sorting(sorting, sorting_format="auto"):
         except ImportError as exc:  # pragma: no cover - env-dependent
             raise ImportError(
                 "reading a Kilosort/phy folder needs SpikeInterface -- install "
-                'the optional extra: pip install "barrylab[neuropixels]". '
+                'the optional extra: pip install "spatial-ephys[neuropixels]". '
                 "Alternatively pass an already-loaded Sorting object."
             ) from exc
         path = str(sorting)
@@ -98,7 +98,7 @@ def load_neuropixels(
     sorting_format="auto",
     metadata=None,
 ):
-    """Build a :class:`~barrylab.core.recording.Recording` from sorted
+    """Build a :class:`~spatial_ephys.core.recording.Recording` from sorted
     Neuropixels spikes and a behavioural position track.
 
     Parameters
@@ -144,7 +144,7 @@ def load_neuropixels(
     Returns
     -------
     Recording
-        With one :class:`~barrylab.core.recording.Electrode` (``probe_id``)
+        With one :class:`~spatial_ephys.core.recording.Electrode` (``probe_id``)
         whose ``clusters`` are the sorted unit ids and whose ``pos_index`` maps
         each spike to the position sample it co-occurred with.
     """

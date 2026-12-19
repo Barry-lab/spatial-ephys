@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from barrylab.analysis.direction import (
+from spatial_ephys.analysis.direction import (
     circular_mean,
     directional_fft,
     directional_occupancy,
@@ -15,7 +15,7 @@ from barrylab.analysis.direction import (
 
 
 def test_directional_occupancy_bins_dwell_by_direction(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     occ = directional_occupancy(rec, bin_deg=6.0)
@@ -100,7 +100,7 @@ def test_directional_fft_detects_six_cycle():
 
 
 def test_head_direction_map_on_example(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     tc = head_direction_map(rec, 2, 3)

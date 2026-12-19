@@ -3,7 +3,7 @@
 Port of ``xSacProps.m`` (``Analysis_Grid``): key metrics from the
 cross-correlogram of two grid-cell rate maps (normally from the same grid
 module), used to characterise their relative spatial phase offset. Feed it
-the output of :func:`~barrylab.analysis.grid.cross_correlogram`.
+the output of :func:`~spatial_ephys.analysis.grid.cross_correlogram`.
 """
 
 import numpy as np
@@ -58,7 +58,7 @@ def cross_sac_props(xsac):
     ----------
     xsac : ndarray
         A cross spatial autocorrelogram (e.g. from
-        :func:`~barrylab.analysis.grid.cross_correlogram`), typically between
+        :func:`~spatial_ephys.analysis.grid.cross_correlogram`), typically between
         two cells from the same grid module.
 
     Returns
@@ -71,7 +71,7 @@ def cross_sac_props(xsac):
             +y is downward in array/row terms) of that peak from the centre.
         ``peak_coord`` -- ``(row, col)``, 1-based (matching this function's
             own MATLAB docstring, "m,n coordinates" -- unlike
-            :func:`~barrylab.analysis.grid.grid_properties`'s ``peak_coord``,
+            :func:`~spatial_ephys.analysis.grid.grid_properties`'s ``peak_coord``,
             which is ``(x, y)``).
         ``peak_corr`` -- xsac value at that peak.
         ``axis_ang_dist`` -- ``(3, 2)`` array of ``(angle, distance)`` for the

@@ -1,6 +1,6 @@
 # Adding a new front-end loader
 
-barrylab has three strict layers:
+spatial_ephys has three strict layers:
 
 ```
 RAW FILES  ->  FRONT-END LOADERS (io/)  ->  COMMON OBJECT (core/Recording)  ->  ANALYSIS (analysis/)
@@ -23,8 +23,8 @@ the next loader can satisfy the same one.
 ## The loader contract
 
 A loader is a plain function (or class) that returns a
-`barrylab.core.recording.Recording`. It fills the following fields. Reading
-`src/barrylab/io/axona.py` alongside this list shows exactly how `load_dacq`
+`spatial_ephys.core.recording.Recording`. It fills the following fields. Reading
+`src/spatial_ephys/io/axona.py` alongside this list shows exactly how `load_dacq`
 does it.
 
 | Field | Type | Meaning | Optional? |
@@ -68,7 +68,7 @@ the right samples.
 
 ## The second loader: `load_neuropixels` (a worked example)
 
-`load_neuropixels` (`src/barrylab/io/neuropixels.py`, experimental) satisfies the
+`load_neuropixels` (`src/spatial_ephys/io/neuropixels.py`, experimental) satisfies the
 same contract a very different way, so it's the clearest example of what a
 composite loader looks like. It does **not** read raw binary or spike-sort —
 that's Kilosort's job upstream. It reads *already-sorted* spikes plus a
@@ -106,6 +106,6 @@ no golden-master validation (see the README) — a good target to harden.
    the loaded numbers against the acquisition system's own tools (e.g.
    SpikeInterface / ephysiopy for Neuropixels) rather than only internal
    consistency.
-4. **Register it.** Add the function to `src/barrylab/io/__init__.py` (its
-   `__all__`) and re-export it from `src/barrylab/__init__.py` so users can
-   `from barrylab import load_neuropixels`.
+4. **Register it.** Add the function to `src/spatial_ephys/io/__init__.py` (its
+   `__all__`) and re-export it from `src/spatial_ephys/__init__.py` so users can
+   `from spatial_ephys import load_neuropixels`.

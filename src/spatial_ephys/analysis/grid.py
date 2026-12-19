@@ -13,7 +13,7 @@ Ports the lab's grid-cell canon from ``Universal_Matlab/Analysis_Grid`` (and
 - :func:`fast_gridness` — a leaner, DISTINCT standard/expanding-gridness
   implementation used inside the FieldShuffle significance loop
   (``fs_fastGridness.m``, Langston et al. 2011; see
-  :mod:`barrylab.analysis.field_shuffle`). Not a duplicate of
+  :mod:`spatial_ephys.analysis.field_shuffle`). Not a duplicate of
   :func:`gridness`/:func:`grid_properties` — see its docstring for several
   confirmed algorithmic divergences from ``multiGridness.m``, faithfully
   preserved rather than reconciled.
@@ -108,7 +108,7 @@ def cross_correlogram(rate_map_a, rate_map_b, min_overlap=None):
     Like :func:`spatial_autocorrelogram` but between two distinct maps —
     typically two cells from the same grid module, whose cross-correlogram's
     central-peak offset from the geometric centre encodes their relative
-    spatial phase (see :func:`~barrylab.analysis.grid_phase.cross_sac_props`).
+    spatial phase (see :func:`~spatial_ephys.analysis.grid_phase.cross_sac_props`).
     Unlike an autocorrelogram, there is no guarantee the peak nearest the
     geometric centre sits exactly at it, and central-symmetry does not apply.
 
@@ -383,8 +383,8 @@ def square_grid_props(sac):
     restricted to positive SAC bins, one candidate per connected plateau) --
     confirmed by direct inspection of ``sacProps90deg.m``, NOT the
     "raw"/unrestricted convention used by :func:`fast_gridness`/
-    :func:`~barrylab.analysis.grid_phase.cross_sac_props`/
-    :func:`~barrylab.analysis.grid_ellipse.brandon_regularise`.
+    :func:`~spatial_ephys.analysis.grid_phase.cross_sac_props`/
+    :func:`~spatial_ephys.analysis.grid_ellipse.brandon_regularise`.
 
     Parameters
     ----------
@@ -489,8 +489,8 @@ def _raw_regional_max_peaks(filled, positive_only=False):
     """0-based ``(row, col)`` of every ``imregionalmax`` peak pixel.
 
     Shared by :func:`fast_gridness`,
-    :func:`~barrylab.analysis.grid_phase.cross_sac_props` and
-    :func:`~barrylab.analysis.grid_ellipse.brandon_regularise`. Peaks are
+    :func:`~spatial_ephys.analysis.grid_phase.cross_sac_props` and
+    :func:`~spatial_ephys.analysis.grid_ellipse.brandon_regularise`. Peaks are
     returned in MATLAB's column-major ``find()`` order, since that order
     matters for tie-breaking wherever a caller later truncates to the N
     closest peaks.

@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from barrylab.analysis.grid import fast_gridness, spatial_autocorrelogram
-from barrylab.analysis.grid_ellipse import (
+from spatial_ephys.analysis.grid import fast_gridness, spatial_autocorrelogram
+from spatial_ephys.analysis.grid_ellipse import (
     _fit_ellipse,
     brandon_regularise,
     fit_grid_ellipse,
@@ -52,7 +52,7 @@ def test_fit_ellipse_recovers_a_circle():
 
 
 def test_fit_grid_ellipse_on_example_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     for cluster in (1, 3):
@@ -79,7 +79,7 @@ def test_regularise_elliptic_sac_circular_input_is_unchanged():
 
 
 def test_regularise_elliptic_sac_runs_on_example_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, 2, 3)
@@ -119,7 +119,7 @@ def test_brandon_regularise_too_few_peaks_returns_input_unchanged():
 
 
 def test_brandon_regularise_shape_and_no_crash_on_real_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, 2, 3)

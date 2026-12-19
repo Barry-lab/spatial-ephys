@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from barrylab.analysis.grid import cross_correlogram, spatial_autocorrelogram
-from barrylab.analysis.grid_phase import cross_sac_props
+from spatial_ephys.analysis.grid import cross_correlogram, spatial_autocorrelogram
+from spatial_ephys.analysis.grid_phase import cross_sac_props
 
 
 def _hex_grid_map(n=61, spacing=12.0, sigma=2.5, offset=(0.0, 0.0)):

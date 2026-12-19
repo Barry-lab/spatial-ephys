@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from barrylab.analysis.spatial_fft import (
+from spatial_ephys.analysis.spatial_fft import (
     FFTParams,
     _fspecial_gaussian_square,
     _matlab_round,
@@ -12,7 +12,7 @@ from barrylab.analysis.spatial_fft import (
     power_spectrum_2d,
     to_polar_fft,
 )
-from barrylab.core.recording import Electrode, Recording
+from spatial_ephys.core.recording import Electrode, Recording
 
 
 # --------------------------------------------------------------------------
@@ -381,7 +381,7 @@ def test_grid_fft_components_flat_ratemap_is_not_significant():
 
 
 def test_grid_fft_components_runs_on_real_example_grid_cell(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     params = FFTParams()  # default fft_size=512 -- fine at n_shuffles=5 (fast, see below)

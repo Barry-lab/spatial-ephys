@@ -12,8 +12,8 @@ lab "for understanding, to test rigour and for speed":
   (angle, radius) coordinates, mean-aggregated per bin, with optional
   circular-in-angle Gaussian smoothing (``get_polar_fft.m``).
 - :func:`grid_fft_components` -- the ``Recording``-level orchestrator (a
-  redesign of ``main_spatial_fft2.m``, like :func:`~barrylab.analysis.decoding.decode_crunch_data`
-  and :func:`~barrylab.analysis.field_shuffle.field_shuffle_significance`):
+  redesign of ``main_spatial_fft2.m``, like :func:`~spatial_ephys.analysis.decoding.decode_crunch_data`
+  and :func:`~spatial_ephys.analysis.field_shuffle.field_shuffle_significance`):
   builds an unsmoothed ratemap, gets its 2-D and polar FFT, and tests each
   angular Fourier component for significance against a temporal-shuffle null
   distribution.
@@ -389,8 +389,8 @@ def grid_fft_components(recording, electrode, cluster, params=None, n_shuffles=N
     """Significant 2-D FFT spatial-frequency components of a cell's ratemap.
 
     A ``Recording``-level redesign of ``main_spatial_fft2.m`` (like
-    :func:`~barrylab.analysis.decoding.decode_crunch_data` and
-    :func:`~barrylab.analysis.field_shuffle.field_shuffle_significance` --
+    :func:`~spatial_ephys.analysis.decoding.decode_crunch_data` and
+    :func:`~spatial_ephys.analysis.field_shuffle.field_shuffle_significance` --
     validate the component functions (:func:`power_spectrum_2d`,
     :func:`to_polar_fft`) individually; this orchestrator is intentionally
     **not** bit-exact, and inherits genuine shuffle randomness on top).
@@ -416,7 +416,7 @@ def grid_fft_components(recording, electrode, cluster, params=None, n_shuffles=N
        slice of the draw range. Rather than reproduce this, ``rng`` here
        draws from a **two-sided** bound, ``[min_rot_samp, n_pos -
        min_rot_samp]``, exactly matching
-       :func:`~barrylab.analysis.field_shuffle.field_shuffle_significance`'s
+       :func:`~spatial_ephys.analysis.field_shuffle.field_shuffle_significance`'s
        already-established temporal-shuffle convention in this package (per
        the porting brief's explicit instruction to reuse that exact
        pattern), so every draw is genuinely bounded away from a

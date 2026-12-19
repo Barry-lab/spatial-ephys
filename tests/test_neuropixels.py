@@ -10,8 +10,8 @@ the one-backend-many-frontends design.
 
 import numpy as np
 
-import barrylab as bl
-from barrylab.io.neuropixels import load_neuropixels
+import spatial_ephys as bl
+from spatial_ephys.io.neuropixels import load_neuropixels
 
 
 class _MockSorting:
@@ -131,6 +131,6 @@ def test_load_neuropixels_path_without_spikeinterface_raises_clear_error(tmp_pat
     if has_si:
         import pytest as _pytest
         _pytest.skip("spikeinterface is installed; can't test the missing-dep path")
-    with pytest.raises(ImportError, match="barrylab\\[neuropixels\\]"):
+    with pytest.raises(ImportError, match="spatial-ephys\\[neuropixels\\]"):
         load_neuropixels(str(tmp_path), positions=np.zeros((5, 2)), pos_sample_rate=50.0,
                          pixels_per_metre=100.0)

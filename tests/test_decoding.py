@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.stats import poisson
 
-from barrylab.analysis.decoding import (
+from spatial_ephys.analysis.decoding import (
     decode_calc_post,
     decode_calc_bayes_post,
     decode_process_post,

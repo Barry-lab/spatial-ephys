@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from barrylab.analysis.lfp import detect_ripples, instant_freq_power, power_spectrum
+from spatial_ephys.analysis.lfp import detect_ripples, instant_freq_power, power_spectrum
 
 
 def test_power_spectrum_recovers_known_frequency():
@@ -39,7 +39,7 @@ def test_power_spectrum_pos2use_restricts_to_subset():
 
 
 def test_power_spectrum_on_real_lfp(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     ch = rec.lfp[1]
@@ -97,7 +97,7 @@ def test_instant_freq_power_drops_trailing_partial_block_without_crashing():
 
 
 def test_instant_freq_power_on_real_lfp(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     ch = rec.lfp[1]
@@ -183,7 +183,7 @@ def test_detect_ripples_default_threshold_matches_documented_code_default():
 
 
 def test_detect_ripples_on_real_lfp(example_trial):
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial, load_lfp=[1])
     ch = rec.lfp[1]

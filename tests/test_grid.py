@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from barrylab.analysis.grid import (
+from spatial_ephys.analysis.grid import (
     _regional_minima_1d,
     fast_gridness,
     grid_properties,
@@ -77,7 +77,7 @@ def test_gridness_of_blob_is_not_high():
 
 def test_gridness_discriminates_example_grid_cells(example_trial):
     """The example README lists t2c1 and t2c3 as grid cells, t2c4/t2c5 as not."""
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     grid_cells = {cl: bl.grid_score(rec, 2, cl)[0] for cl in (1, 3)}
@@ -134,7 +134,7 @@ def test_fast_gridness_agrees_in_ballpark_with_gridness_on_real_grid_cell(exampl
     """Not bit-exact by design (see docstring/FINDINGS.md) -- but for a real,
     unambiguous grid cell both implementations should call it a grid, with
     gridness/scale in the same rough range rather than wildly divergent."""
-    import barrylab as bl
+    import spatial_ephys as bl
 
     rec = bl.load_dacq(example_trial)
     rm = bl.rate_map(rec, electrode=2, cluster=3)

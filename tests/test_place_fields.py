@@ -2,13 +2,13 @@
 
 import numpy as np
 
-from barrylab.analysis._stats import nan_corr
-from barrylab.analysis.place_fields import (
+from spatial_ephys.analysis._stats import nan_corr
+from spatial_ephys.analysis.place_fields import (
     field_stats,
     spatial_coherence,
     spatial_correlation,
 )
-from barrylab.analysis.spatial import true_ppm_bounding_box
+from spatial_ephys.analysis.spatial import true_ppm_bounding_box
 
 
 def test_nan_corr_basic_pearson():

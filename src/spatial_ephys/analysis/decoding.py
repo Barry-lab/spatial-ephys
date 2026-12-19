@@ -14,7 +14,7 @@ movement priors (``decode_calc_bayes_post``):
 - :func:`decode_process_post` — turn a posterior into decoded positions
   and measure accuracy against ground truth (``decode_processPost.m``).
 - :func:`decode_crunch_data` — a Recording-level convenience orchestrator (a
-  redesign of ``decode_crunchData.m`` around :class:`~barrylab.core.recording.Recording`;
+  redesign of ``decode_crunchData.m`` around :class:`~spatial_ephys.core.recording.Recording`;
   validate its pieces individually, this end-to-end wrapper is not bit-exact).
 """
 

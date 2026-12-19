@@ -26,7 +26,7 @@ tetrode files `.1`, `.2`, ..., and the `.cut` cluster files). Point
 extension. It reads them all and returns a single `Recording`:
 
 ```python
-import barrylab as bl
+import spatial_ephys as bl
 
 rec = bl.load_dacq("Universal_Matlab/Read_Bin_Data/Example_data/r1838_10-12-14/83812141")
 ```
@@ -127,4 +127,4 @@ Everything above runs off one `Recording`, and every analysis takes only a
 [README](../README.md#neuropixels-experimental)). Run
 `examples/quickstart.py <trial> 2 3` for the script version, browse the
 ["What's here" tour in the README](../README.md#whats-here) for every analysis
-area, and see the analysis modules in `src/barrylab/analysis/`.
+area, and see the analysis modules in `src/spatial_ephys/analysis/`.

@@ -14,7 +14,7 @@ import struct
 import numpy as np
 import pytest
 
-from barrylab.io.axona import _read_cut, read_inp, read_stm, write_cut
+from spatial_ephys.io.axona import _read_cut, read_inp, read_stm, write_cut
 
 
 def _write_synthetic_axona_file(path, header_lines, binary):
