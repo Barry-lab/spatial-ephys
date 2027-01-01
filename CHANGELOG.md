@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- `decode_calc_post` (the lab's standard decoder, `decode_calcPost.m`) is about 100 times faster on
+  one thread and no longer builds an [n_y, n_x, n_cells, n_time] array. Same arguments, and results
+  equal to the original's to rounding error. Windows in which the old product was too small
+  for the computer to hold came back as NaN; they are now decoded. `t_bin` may be one value per
+  window; `dtype=np.float32` and `n_jobs` make it faster still.
+
+### Added
+- `decode_calc_peak`: the most likely location only, without keeping the posterior (faster
+  again, almost no memory). Timings: `python validation/bench_decoding.py`.
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed

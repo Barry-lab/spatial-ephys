@@ -166,7 +166,9 @@ print(result["err"].mean(), "cm mean decode error")
 
 Lower-level pieces (`se.decode_calc_post`, `se.decode_calc_bayes_post`,
 `se.decode_get_spike_counts`, `se.decode_process_post`) are all public
-too if you want to build your own pipeline.
+too if you want to build your own pipeline. `se.decode_calc_post` is the lab's standard decoder:
+Poisson, flat prior, silent cells counted. If you only need the decoded place,
+`se.decode_calc_peak` gives it faster, without keeping the posterior.
 
 ### Replay / trajectory scoring
 
