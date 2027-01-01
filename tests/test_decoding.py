@@ -6,11 +6,11 @@ from scipy.special import gamma
 from scipy.stats import poisson
 
 from spatial_ephys.analysis.decoding import (
+    decode_calc_bayes_post,
     decode_calc_peak,
     decode_calc_post,
-    decode_calc_bayes_post,
-    decode_process_post,
     decode_get_spike_counts,
+    decode_process_post,
 )
 
 
