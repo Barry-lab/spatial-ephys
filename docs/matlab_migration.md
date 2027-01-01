@@ -57,7 +57,7 @@ object to every analysis. A rate map does not care whether the spikes came from 
 | `spatialCorrelation.m` | `spatial_correlation(rm1, rm2, stack_maps=True)` | public — remapping/stability |
 | `nan_corr.m` | `nan_corr(var1, var2, corr_type="pearson")` | public — NaN/Inf-safe correlation |
 | `get_true_PPM_boundingBox.m` | `true_ppm_bounding_box(occupancy, bin_px, env_m)` | public — infer true PPM |
-| `decode_calcPost.m` | `decode_calc_post(obs_spk, rate_maps, t_bin)` | public — naive ML Poisson decoder |
+| `decode_calcPost.m` | `decode_calc_post(obs_spk, rate_maps, t_bin)` | public — the standard decoder (Poisson, flat prior); `decode_calc_peak` gives its peak only |
 | `decode_getSpkCnt.m` | `decode_get_spike_counts(...)` | public — windowed spike counts |
 | `decode_processPost.m` | `decode_process_post(post, recording, bin_px, win_lim)` | public — ML decode + error |
 | `decode_calcBayesPost.m` | `decode_calc_bayes_post(...)` | public — full Bayes + movement prior |

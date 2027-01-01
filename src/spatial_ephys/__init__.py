@@ -14,6 +14,7 @@ consume. Typical use::
 from .io.neuropixels import load_neuropixels
 from .analysis._stats import nan_corr
 from .analysis.decoding import (
+    decode_calc_peak,
     decode_calc_post,
     decode_calc_bayes_post,
     decode_crunch_data,
@@ -95,6 +96,7 @@ __all__ = [
     "nan_corr",
     "pxd",
     "place_by_direction",
+    "decode_calc_peak",
     "decode_calc_post",
     "decode_calc_bayes_post",
     "decode_get_spike_counts",
